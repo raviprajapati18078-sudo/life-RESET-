@@ -1,0 +1,2965 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Life OS — Ravi's Command Center</title>
+  <meta name="theme-color" content="#ff6b1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Life OS" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-base: #070709;
+      --bg-card: #111114;
+      --bg-card-hover: #15151a;
+      --bg-inset: #0b0b0e;
+      --border-subtle: rgba(255, 255, 255, 0.075);
+      --border-hover: rgba(255, 114, 34, 0.35);
+      --accent: #ff6b1a;
+      --accent-bright: #ff943b;
+      --accent-soft: rgba(255, 107, 26, 0.14);
+      --accent-glow: 0 0 24px rgba(255, 107, 26, 0.36);
+      --rose: #ff5d78;
+      --emerald: #34d399;
+      --text-main: #f4f4f6;
+      --text-muted: #9898a3;
+      --text-dim: #62626d;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(600px circle at 12% 8%, rgba(255, 107, 26, 0.09), transparent 55%),
+        radial-gradient(500px circle at 88% 18%, rgba(255, 148, 59, 0.06), transparent 50%),
+        radial-gradient(650px circle at 50% 95%, rgba(255, 93, 120, 0.05), transparent 60%);
+      z-index: 0;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bento-card {
+      background: linear-gradient(180deg, rgba(22, 22, 27, 0.92) 0%, rgba(15, 15, 18, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .bento-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .bento-card-glow {
+      background: linear-gradient(155deg, rgba(38, 22, 13, 0.92) 0%, rgba(17, 15, 15, 0.96) 55%, rgba(14, 14, 17, 0.98) 100%);
+      border-color: rgba(255, 114, 34, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 154, 77, 0.18), 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 36px rgba(255, 107, 26, 0.08);
+    }
+    .bento-card-glow:hover {
+      border-color: rgba(255, 114, 34, 0.48);
+    }
+
+    .pill-nav {
+      background: rgba(16, 16, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+    }
+    .nav-btn {
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.05); }
+    .nav-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255, 107, 26, 0.28), rgba(255, 148, 59, 0.16));
+      border: 1px solid rgba(255, 118, 40, 0.45);
+      box-shadow: 0 0 16px rgba(255, 107, 26, 0.22);
+    }
+
+    .btn-amber {
+      background: linear-gradient(135deg, #ff7a22 0%, #ff5810 100%);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(255, 107, 26, 0.35), inset 0 1px 0 rgba(255,255,255,0.28);
+      transition: all 0.16s ease;
+    }
+    .btn-amber:hover {
+      filter: brightness(1.09);
+      box-shadow: 0 0 26px rgba(255, 107, 26, 0.5), inset 0 1px 0 rgba(255,255,255,0.35);
+      transform: translateY(-1px);
+    }
+    .btn-amber:active { transform: translateY(0); }
+
+    .btn-amber-bright {
+      background: linear-gradient(180deg, #ffe08a 0%, #ffad33 55%, #ff7b1c 100%);
+      color: #160c04;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(255, 154, 48, 0.42), inset 0 1px 0 rgba(255,255,255,0.55);
+      transition: all 0.16s ease;
+    }
+    .btn-amber-bright:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      transition: all 0.16s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .micro-label {
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .check-circle {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: transparent;
+    }
+    .check-circle:hover {
+      border-color: var(--accent-bright);
+    }
+    .check-circle.checked {
+      background: linear-gradient(135deg, #ff8528, #ff5810);
+      border-color: #ff9c47;
+      box-shadow: 0 0 12px rgba(255, 107, 26, 0.5);
+    }
+
+    .signal-tile {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 4px 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .signal-tile:hover {
+      border-color: rgba(255, 114, 34, 0.4);
+      background: rgba(255, 107, 26, 0.07);
+    }
+    .signal-tile.active {
+      background: linear-gradient(180deg, rgba(255, 107, 26, 0.22), rgba(255, 107, 26, 0.08));
+      border-color: rgba(255, 130, 50, 0.65);
+      box-shadow: 0 0 16px rgba(255, 107, 26, 0.2);
+    }
+    .signal-tile .bar {
+      width: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.16s ease;
+    }
+    .signal-tile.active .bar.lit {
+      background: #ff8528;
+      box-shadow: 0 0 6px rgba(255, 122, 34, 0.6);
+    }
+    .signal-tile .bar.lit {
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .water-glass {
+      position: relative;
+      width: 58px;
+      height: 78px;
+      border-radius: 6px 6px 14px 14px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-top-color: rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .water-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, #ffae5c 0%, #ff6b1a 60%, #e04d0a 100%);
+      box-shadow: 0 -4px 16px rgba(255, 122, 34, 0.55);
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sleep-bar {
+      width: 100%;
+      border-radius: 5px 5px 3px 3px;
+      background: rgba(155, 175, 220, 0.24);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+    .sleep-bar:hover {
+      background: rgba(255, 148, 59, 0.55);
+    }
+    .sleep-bar.today {
+      background: linear-gradient(180deg, #ffbe6b 0%, #ff6b1a 65%, #b83d08 100%);
+      box-shadow: 0 0 18px rgba(255, 107, 26, 0.45);
+    }
+
+    .glow-ring {
+      filter: drop-shadow(0 0 8px rgba(255, 107, 26, 0.55));
+    }
+
+    input[type="range"].amber-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+    input[type="range"].amber-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffae5c, #ff6214);
+      box-shadow: 0 0 10px rgba(255, 107, 26, 0.7);
+      cursor: pointer;
+      border: 2px solid #fff3e8;
+    }
+
+    .calendar-block {
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(30, 30, 36, 0.9);
+    }
+    .calendar-block:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 148, 59, 0.5);
+    }
+    .calendar-block.orange {
+      background: linear-gradient(135deg, rgba(226, 82, 16, 0.92), rgba(162, 52, 8, 0.92));
+      border-color: rgba(255, 152, 72, 0.65);
+      box-shadow: 0 0 14px rgba(255, 107, 26, 0.25);
+    }
+    .calendar-block.completed {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #1a1512;
+      border: 1px solid rgba(255, 118, 40, 0.55);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(255, 107, 26, 0.22);
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,107,26,0.45); }
+
+    @media (max-width: 640px) {
+      .bento-card { border-radius: 15px; }
+    }
+  </style>
+</head>
+<body class="relative">
+  <div class="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-7 py-4 pb-16">
+
+    <!-- Top Navigation Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #ff8528, #ff4e0a); box-shadow: 0 0 18px rgba(255,107,26,0.45);">
+          <i data-lucide="flame" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">2027 Life OS</h1>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-orange-500/30 bg-orange-500/10 text-orange-300">Ravi</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 truncate" id="header-date">Thu, Dec 17, 2026 · Build · Connect · Experience</p>
+        </div>
+      </div>
+
+      <!-- Center Navigation Pills -->
+      <nav class="pill-nav rounded-2xl p-1 flex items-center gap-1 overflow-x-auto max-w-full order-3 md:order-2 w-full md:w-auto justify-between md:justify-center">
+        <button data-tab="today" class="nav-btn active px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i><span>Today</span>
+        </button>
+        <button data-tab="week" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i><span>Week</span>
+        </button>
+        <button data-tab="goals" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i><span>Goals</span>
+        </button>
+        <button data-tab="checkin" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i><span>Check-in</span>
+        </button>
+        <button data-tab="vision" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i><span>Vision</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 order-2 md:order-3">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+          <span class="micro-label">Audit</span>
+          <span class="font-mono-num text-sm font-bold text-orange-400" id="header-audit-score">7.2</span>
+          <span class="text-[11px] text-zinc-500">/10</span>
+        </div>
+        <button id="btn-export" class="btn-ghost px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5" title="Export backup JSON">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i><span class="hidden lg:inline">Backup</span>
+        </button>
+        <button id="btn-open-settings" class="btn-ghost p-1.5 rounded-xl text-zinc-300" title="Date / Reset">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== TAB 1: TODAY ===================== -->
+    <section id="tab-today" class="tab-view space-y-4">
+      <!-- Top Row: Day Progress + Clear Your Head + Build/Maintain/Live -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Hero Day Progress Ring -->
+        <div class="bento-card bento-card-glow lg:col-span-3 p-5 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="micro-label text-orange-300/80 mb-1">Today's Flow</div>
+            <div class="font-mono-num text-3xl sm:text-4xl font-bold text-white tracking-tight" id="today-ring-label">0%</div>
+            <p class="text-[12px] text-zinc-400 mt-1" id="today-sub-status">Build · Maintain · Live</p>
+            <div class="flex items-center gap-1.5 mt-3">
+              <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+              <span class="text-[11px] text-zinc-300" id="today-completed-summary">0 of 8 habits done</span>
+            </div>
+          </div>
+          <div class="relative w-24 h-24 shrink-0">
+            <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9"></circle>
+              <circle id="today-ring-arc" cx="50" cy="50" r="40" fill="none" stroke="url(#amberGrad)" stroke-width="9" stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33" class="glow-ring"></circle>
+              <defs>
+                <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffc069" />
+                  <stop offset="100%" stop-color="#ff5e12" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="font-mono-num text-sm font-bold text-white" id="today-ring-inner">0%</span>
+              <span class="text-[9px] uppercase tracking-wider text-zinc-400">today</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clear Your Head / Quick Capture -->
+        <div class="bento-card lg:col-span-5 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Clear Your Head</span>
+            </div>
+            <span class="text-[11px] text-zinc-500">one thought per line</span>
+          </div>
+          <div class="bg-[#0a0a0d] border border-white/[0.07] rounded-xl p-2.5 flex flex-col gap-2">
+            <input id="quick-capture-input" type="text" placeholder="e.g. Revise DRCS beams, call mom 7pm, walk 30m..." class="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-500 outline-none px-1 py-0.5" />
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/[0.05]">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button data-capcat="BUILD" class="capcat-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40">BUILD</button>
+                <button data-capcat="MAINTAIN" class="capcat-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 border border-white/10">MAINTAIN</button>
+                <button data-capcat="LIVE" class="capcat-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 border border-white/10">LIVE</button>
+              </div>
+              <button id="btn-sort-thought" class="btn-amber text-xs px-3 py-1.5 rounded-lg flex items-center gap-1">
+                <span>Sort it</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div id="captured-list" class="flex flex-wrap gap-1.5 mt-2.5 min-h-[22px]"></div>
+        </div>
+
+        <!-- BUILD / MAINTAIN / LIVE (Top 3 Daily Rule) -->
+        <div class="bento-card lg:col-span-4 p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#ff6b1a]"></span>
+              <span class="micro-label text-zinc-300">Top 3 · Daily Rule</span>
+            </div>
+            <span class="font-mono-num text-xs font-semibold text-orange-400" id="bml-count">0/3</span>
+          </div>
+          <div id="bml-list" class="space-y-2 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Second Row: Random Daily Mission + Sleep + Move + Water -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
+
+        <!-- Daily Random Mission Card -->
+        <div class="bento-card bento-card-glow lg:col-span-4 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="dices" class="w-4 h-4 text-orange-400"></i>
+                <span class="micro-label text-orange-300">Daily Random Mission</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="mission-area-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/35">Career</span>
+                <button id="btn-manage-missions" class="text-zinc-400 hover:text-orange-300 transition p-1 rounded-lg hover:bg-white/[0.06]" title="Edit Mission Pool">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text-[15px] sm:text-base font-semibold text-white leading-snug mb-1.5" id="mission-title">Loading today's mission...</p>
+            <p class="text-xs text-zinc-400 leading-relaxed" id="mission-why"></p>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/[0.07]">
+            <button id="btn-complete-mission" class="btn-amber-bright flex-1 py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i><span>Complete Mission</span>
+            </button>
+            <button id="btn-shuffle-mission" class="btn-ghost py-2 px-3 rounded-xl text-xs flex items-center gap-1.5" title="Draw a different random task">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Shuffle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sleep Tracker Card -->
+        <div class="bento-card lg:col-span-3 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="moon" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Sleep</span>
+            </div>
+            <span class="text-[11px] text-zinc-400 font-mono-num" id="sleep-avg-label">Baseline 7.4h</span>
+          </div>
+          <div class="flex items-end justify-between my-3">
+            <div>
+              <span class="font-mono-num text-3xl font-bold text-white" id="sleep-value">0.0</span>
+              <span class="text-base text-zinc-400 ml-0.5">h</span>
+              <div class="text-[10px] text-zinc-500 mt-0.5">Target: 8.0h minimum</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-sleep-minus" class="btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">−</button>
+              <button id="btn-sleep-plus" class="btn-amber w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">+</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 items-end h-16 pt-2" id="sleep-bars"></div>
+        </div>
+
+        <!-- Move / Exercise Card -->
+        <div class="bento-card lg:col-span-3 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Move</span>
+            </div>
+            <span class="text-[11px] text-zinc-400 font-mono-num">goal 30m</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="relative w-20 h-20 shrink-0">
+              <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"></circle>
+                <circle id="move-ring-arc" cx="50" cy="50" r="39" fill="none" stroke="#ff7a22" stroke-width="10" stroke-linecap="round" stroke-dasharray="245.04" stroke-dashoffset="245.04" class="glow-ring"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-mono-num text-lg font-bold text-white leading-none" id="move-minutes">0</span>
+                <span class="text-[9px] text-zinc-400 mt-0.5">min</span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 flex-1">
+              <button id="btn-move-15" class="btn-amber-bright py-1.5 px-3 rounded-full text-xs">+15</button>
+              <button id="btn-move-5" class="btn-ghost py-1.5 px-3 rounded-full text-xs font-semibold">+5</button>
+              <button id="btn-move-undo" class="text-[11px] text-zinc-400 hover:text-orange-300 transition">Undo</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-zinc-500 mt-2 pt-2 border-t border-white/[0.05]">
+            <span>Weekly target: 180m (Mon–Sat)</span>
+            <span class="font-mono-num text-zinc-300" id="move-week-total">0m</span>
+          </div>
+        </div>
+
+        <!-- Water Tracker Card -->
+        <div class="bento-card lg:col-span-2 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="droplets" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Water</span>
+            </div>
+            <span class="text-[10px] text-zinc-500">250ml</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 my-2">
+            <div class="water-glass shrink-0">
+              <div class="water-fill" id="water-fill" style="height: 0%;"></div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <div class="font-mono-num">
+                <span class="text-2xl font-bold text-white" id="water-count">0</span>
+                <span class="text-sm text-zinc-500">/8</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btn-water-minus" class="btn-ghost w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">−</button>
+                <button id="btn-water-plus" class="btn-amber w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-1 pt-1" id="water-dots"></div>
+        </div>
+      </div>
+
+      <!-- Third Row: Habits + Reading + Nutrition + Check-in (Mood & Energy) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Core Daily Habits Checker -->
+        <div class="bento-card lg:col-span-5 p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Daily Habits</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono-num text-xs text-zinc-400" id="habits-count-label">0/8 today</span>
+              <button id="btn-add-habit" class="text-[11px] font-medium text-orange-400 hover:text-orange-300 flex items-center gap-0.5">
+                <i data-lucide="plus" class="w-3 h-3"></i>Add
+              </button>
+            </div>
+          </div>
+          <div id="habits-list" class="space-y-1.5 flex-1"></div>
+        </div>
+
+        <!-- Middle Column: Reading + Nutrition -->
+        <div class="lg:col-span-3 flex flex-col gap-4">
+          <!-- Reading Tracker -->
+          <div class="bento-card p-5 flex flex-col justify-between flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-orange-400"></i>
+                <span class="micro-label text-zinc-300">Reading</span>
+              </div>
+              <span class="text-[10px] text-zinc-500">1h before bed</span>
+            </div>
+            <div class="mb-2">
+              <input id="reading-title-input" type="text" class="bg-transparent text-sm font-semibold text-white outline-none border-b border-transparent focus:border-orange-500/40 w-full" value="Atomic Habits / Manga" />
+              <div class="flex items-baseline justify-between mt-1.5">
+                <div class="font-mono-num">
+                  <span class="text-2xl font-bold text-white" id="reading-mins">0</span>
+                  <span class="text-xs text-zinc-500">/60 min</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button id="btn-read-minus" class="btn-ghost px-2 py-1 rounded-lg text-[11px]">−10</button>
+                  <button id="btn-read-plus" class="btn-amber px-2 py-1 rounded-lg text-[11px]">+15</button>
+                </div>
+              </div>
+            </div>
+            <div class="h-2 rounded-full bg-white/[0.08] overflow-hidden">
+              <div id="reading-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #ff7a22, #ffbe6b); box-shadow: 0 0 10px rgba(255,107,26,0.5);"></div>
+            </div>
+          </div>
+
+          <!-- Nutrition & Weight Gain Tracker -->
+          <div class="bento-card p-5 flex flex-col justify-between flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="utensils" class="w-3.5 h-3.5 text-orange-400"></i>
+                <span class="micro-label text-zinc-300">Nutrition · Bulk</span>
+              </div>
+              <span class="font-mono-num text-[11px] text-orange-400" id="nutrition-count">0/4</span>
+            </div>
+            <div id="nutrition-list" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Daily Check-in: Mood & Energy + Small Journal -->
+        <div class="bento-card lg:col-span-4 p-5 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="activity-square" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Mood & Energy Check-in</span>
+            </div>
+            <span class="text-[10px] text-zinc-500" id="checkin-saved-tag">Not saved yet</span>
+          </div>
+
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Mood</div>
+            <div class="grid grid-cols-5 gap-1.5" id="mood-tiles"></div>
+          </div>
+
+          <div>
+            <div class="text-[11px] text-zinc-400 mb-1.5">Energy</div>
+            <div class="grid grid-cols-5 gap-1.5" id="energy-tiles"></div>
+          </div>
+
+          <div class="pt-1 border-t border-white/[0.06] flex-1 flex flex-col">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] text-zinc-400">Small Daily Journal</span>
+              <span class="text-[10px] text-zinc-500 font-mono-num" id="journal-char-count">0 chars</span>
+            </div>
+            <textarea id="daily-journal-input" rows="2" placeholder="What did I build, maintain, or enjoy today?" class="w-full flex-1 bg-[#0a0a0d] border border-white/[0.07] focus:border-orange-500/45 rounded-xl p-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none resize-none"></textarea>
+            <div class="flex items-center justify-between mt-2 gap-2">
+              <span class="text-[10px] text-zinc-500">Auto-saves locally</span>
+              <button id="btn-save-journal" class="btn-amber text-xs px-3 py-1.5 rounded-lg">Save Journal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fourth Row: Streaks + Mini Life Audit Bar -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="bento-card md:col-span-5 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-rose-400"></i>
+              <span class="micro-label text-zinc-300">Active Streaks</span>
+            </div>
+            <span class="text-[11px] text-zinc-500">Consistency beats intensity</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3" id="streaks-grid"></div>
+        </div>
+
+        <div class="bento-card md:col-span-7 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 text-orange-400"></i>
+              <span class="micro-label text-zinc-300">Life Audit Snapshot · Dec 2026</span>
+            </div>
+            <button data-goto="goals" class="text-[11px] text-orange-400 hover:text-orange-300 font-medium flex items-center gap-1">
+              <span>Full progress</span><i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="today-audit-bars"></div>
+          <div class="mt-3 pt-2.5 border-t border-white/[0.06] flex items-center gap-2 text-[11px] text-zinc-400">
+            <span class="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold text-[9px] uppercase tracking-wider shrink-0">AI Coach</span>
+            <span class="truncate" id="today-ai-pulse">Evaluating your habits, trackers & thoughts automatically.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: WEEK CALENDAR ===================== -->
+    <section id="tab-week" class="tab-view hidden space-y-4">
+      <div class="bento-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <h2 class="text-lg font-bold text-white">Weekly Task Calendar</h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 font-mono-num" id="week-range-label">Dec 14 – Dec 20, 2026</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-add-block" class="btn-amber text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add Block</span>
+            </button>
+            <button id="btn-reset-week-template" class="btn-ghost text-xs px-3 py-1.5 rounded-xl">Reset Routine</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto pb-2">
+          <div class="min-w-[820px]">
+            <!-- Day headers -->
+            <div class="grid grid-cols-[62px_repeat(7,1fr)] gap-2 mb-2" id="calendar-header"></div>
+            <!-- Time grid -->
+            <div class="relative grid grid-cols-[62px_repeat(7,1fr)] gap-2" id="calendar-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Week in Numbers Footer Strip -->
+      <div class="bento-card bento-card-glow p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-orange-400"></i>
+          <span class="micro-label text-orange-300">The Week in Numbers</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-5 sm:gap-8 w-full sm:w-auto" id="week-numbers-strip"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: GOALS & LIFE AUDIT ===================== -->
+    <section id="tab-goals" class="tab-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Radar Chart -->
+        <div class="bento-card lg:col-span-5 p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <span class="micro-label text-orange-300">Life Audit Comparison</span>
+              <h2 class="text-base font-bold text-white">Dec 2026 Baseline vs Current</h2>
+            </div>
+            <div class="text-right">
+              <div class="font-mono-num text-2xl font-bold text-orange-400" id="goals-overall-score">7.2</div>
+              <div class="text-[10px] text-zinc-500">Overall / 10</div>
+            </div>
+          </div>
+          <div class="relative h-64 w-full my-2">
+            <canvas id="auditRadarChart"></canvas>
+          </div>
+          <div class="flex items-center justify-center gap-5 text-[11px] text-zinc-400 pt-1">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-white/30 inline-block"></span>Dec 13 Baseline</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-orange-500 inline-block"></span>Current Score</span>
+          </div>
+        </div>
+
+        <!-- AI-Evaluated Life Area Scores -->
+        <div class="bento-card lg:col-span-7 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="micro-label text-orange-300">AI-Evaluated Standing · Auto-Updated</span>
+                <h2 class="text-base font-bold text-white">Core Life Audit Pillars</h2>
+              </div>
+              <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/35">Driven by habits, trackers & journal</span>
+            </div>
+            <div id="audit-sliders" class="space-y-3"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/[0.06] flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-orange-500/20 border border-orange-500/40 flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-orange-400"></i>
+            </span>
+            <p class="text-xs text-zinc-300 leading-relaxed" id="goals-ai-insight">Analyzing your actions...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 Major Life Goals -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-1">
+          <div>
+            <h2 class="text-base font-bold text-white inline">Life Goal Areas</h2>
+            <span class="text-xs text-zinc-400 ml-2 hidden sm:inline">Auto-calculated · click pencil to edit</span>
+          </div>
+          <button id="btn-add-goal" class="btn-amber text-xs px-3 py-1.5 rounded-xl flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Add Goal</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="goals-grid"></div>
+      </div>
+
+      <!-- AI Change & Impact Feed -->
+      <div class="bento-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="cpu" class="w-4 h-4 text-orange-400"></i>
+            <h2 class="text-base font-bold text-white">AI Impact Log · What Changed Your Standing</h2>
+          </div>
+          <span class="text-[11px] font-mono-num text-zinc-500" id="ai-log-count">0 events</span>
+        </div>
+        <div id="ai-impact-log" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 6-Step Career Roadmap -->
+      <div class="bento-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="micro-label text-orange-300">Long-Term Vision</span>
+            <h2 class="text-base font-bold text-white">6-Step Structural Engineering & Hospitality Roadmap</h2>
+          </div>
+          <span class="text-xs text-zinc-400 hidden sm:inline">Click any step to update status</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3" id="roadmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: CHECK-IN & JOURNAL ===================== -->
+    <section id="tab-checkin" class="tab-view hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Review Form -->
+        <div class="bento-card lg:col-span-6 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-white">Periodic Check-in</h2>
+            <div class="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/[0.07]">
+              <button data-rev="weekly" class="rev-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/25 text-orange-300">Weekly</button>
+              <button data-rev="monthly" class="rev-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400">Monthly</button>
+              <button data-rev="quarterly" class="rev-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400">Quarterly</button>
+            </div>
+          </div>
+
+          <p class="text-xs text-zinc-400 mb-4" id="review-cadence-desc">Every Sunday — review habits, physical progress, and BUILD · MAINTAIN · LIVE balance.</p>
+
+          <form id="review-form" class="space-y-3">
+            <div>
+              <label class="text-xs text-zinc-300 block mb-1" id="rev-q1-label">Top wins & milestones this week</label>
+              <textarea id="rev-q1" rows="2" class="w-full bg-[#0a0a0d] border border-white/[0.08] focus:border-orange-500/50 rounded-xl p-2.5 text-sm text-white outline-none resize-none" placeholder="Write honestly..."></textarea>
+            </div>
+            <div>
+              <label class="text-xs text-zinc-300 block mb-1" id="rev-q2-label">What slowed me down or drained my energy?</label>
+              <textarea id="rev-q2" rows="2" class="w-full bg-[#0a0a0d] border border-white/[0.08] focus:border-orange-500/50 rounded-xl p-2.5 text-sm text-white outline-none resize-none" placeholder="No judgment, just patterns..."></textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-zinc-300 block mb-1">Balance Rating (1–10): <span class="font-mono-num text-orange-400 font-bold" id="rev-score-val">7</span></label>
+                <input id="rev-score" type="range" min="1" max="10" value="7" class="amber-slider" />
+              </div>
+              <div>
+                <label class="text-xs text-zinc-300 block mb-1">One weight / health note</label>
+                <input id="rev-health" type="text" class="w-full bg-[#0a0a0d] border border-white/[0.08] focus:border-orange-500/50 rounded-xl px-3 py-1.5 text-xs text-white outline-none" placeholder="Meals, sleep avg, stamina..." />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-zinc-300 block mb-1" id="rev-q3-label">Main priority for next week</label>
+              <input id="rev-q3" type="text" class="w-full bg-[#0a0a0d] border border-white/[0.08] focus:border-orange-500/50 rounded-xl px-3 py-2 text-sm text-white outline-none" placeholder="Keep it simple — 1 clear focus..." />
+            </div>
+            <button type="submit" class="btn-amber w-full py-2.5 rounded-xl text-sm">Save Check-in</button>
+          </form>
+        </div>
+
+        <!-- History: Saved Check-ins & Daily Journal Archive -->
+        <div class="lg:col-span-6 flex flex-col gap-4">
+          <div class="bento-card p-5 flex-1">
+            <div class="flex items-center justify-between mb-3">
+              <span class="micro-label text-zinc-300">Saved Weekly / Monthly Reviews</span>
+              <span class="text-[11px] font-mono-num text-zinc-500" id="reviews-count">0 saved</span>
+            </div>
+            <div id="reviews-history" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bento-card p-5 flex-1">
+            <div class="flex items-center justify-between mb-3">
+              <span class="micro-label text-zinc-300">Daily Journal Archive</span>
+              <span class="text-[11px] font-mono-num text-zinc-500" id="journals-count">0 entries</span>
+            </div>
+            <div id="journals-history" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 5: VISION 2027 ===================== -->
+    <section id="tab-vision" class="tab-view hidden space-y-4">
+      <!-- Three Words Banner -->
+      <div class="bento-card bento-card-glow p-6 text-center">
+        <div class="micro-label text-orange-300 mb-2">2027 Direction</div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">BUILD. <span class="text-orange-400">CONNECT.</span> EXPERIENCE.</h2>
+        <p class="text-sm text-zinc-400 max-w-2xl mx-auto mt-2">
+          Your 2027 shouldn't just be another year of preparing for your future. It should be the year you start living the life you're preparing for.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bento-card p-5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <i data-lucide="hammer" class="w-4 h-4 text-orange-400"></i>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Build</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-zinc-300">
+            <li>• Develop structural engineering expertise (STAAD.Pro, Revit, AutoCAD)</li>
+            <li>• Gain healthy weight, strength, and stamina</li>
+            <li>• Build long-term financial stability</li>
+            <li>• Create practical projects & portfolio</li>
+          </ul>
+        </div>
+        <div class="bento-card p-5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Connect</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-zinc-300">
+            <li>• Strengthen family relationships</li>
+            <li>• Develop meaningful, real friendships</li>
+            <li>• Prioritize emotional wellbeing & peace</li>
+            <li>• Build towards a loving future family</li>
+          </ul>
+        </div>
+        <div class="bento-card p-5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <i data-lucide="mountain" class="w-4 h-4 text-amber-300"></i>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Experience</h3>
+          </div>
+          <ul class="space-y-2 text-sm text-zinc-300">
+            <li>• Explore forests, mountains & waterfalls</li>
+            <li>• Go camping & on road trips</li>
+            <li>• Learn guitar & enjoy music</li>
+            <li>• Read books, manga & make memories</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 8 Promises -->
+        <div class="bento-card lg:col-span-5 p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-orange-400"></i>
+              <h3 class="text-base font-bold text-white">Promises for 2027</h3>
+            </div>
+            <button id="btn-add-promise" class="text-[11px] font-medium text-orange-400 hover:text-orange-300 flex items-center gap-0.5">
+              <i data-lucide="plus" class="w-3 h-3"></i>Add
+            </button>
+          </div>
+          <ol class="space-y-2 text-sm text-zinc-300" id="promises-list"></ol>
+        </div>
+
+        <!-- Travel & Experience Bucket List -->
+        <div class="bento-card lg:col-span-7 p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="plane" class="w-4 h-4 text-orange-400"></i>
+              <h3 class="text-base font-bold text-white">Experience & Travel Bucket List</h3>
+            </div>
+            <span class="font-mono-num text-xs text-orange-400" id="bucket-count">0/9</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3" id="bucket-list"></div>
+          <div class="flex gap-2 mt-auto pt-2 border-t border-white/[0.06]">
+            <input id="bucket-add-input" type="text" placeholder="Add a place or experience..." class="flex-1 bg-[#0a0a0d] border border-white/[0.08] focus:border-orange-500/45 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+            <button id="btn-bucket-add" class="btn-amber text-xs px-3 py-1.5 rounded-xl">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dec 2026 Known Standing -->
+      <div class="bento-card p-5">
+        <h3 class="text-base font-bold text-white mb-3">Current Baseline Standing — December 2026</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-zinc-500 border-b border-white/[0.08]">
+                <th class="py-2 pr-4">Category</th>
+                <th class="py-2">Baseline Position</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.05] text-zinc-300 text-xs sm:text-sm">
+              <tr><td class="py-2.5 pr-4 font-medium text-white">Education</td><td class="py-2.5">Pursuing BE Civil at LDCE, Semester 5 completed/near completion</td></tr>
+              <tr><td class="py-2.5 pr-4 font-medium text-white">Academics</td><td class="py-2.5">Project Management exam completed · DRCS 47/70 · ASA NPTEL 55/100</td></tr>
+              <tr><td class="py-2.5 pr-4 font-medium text-white">Career Development</td><td class="py-2.5">Civil foundation set · STAAD.Pro, Revit & AutoCAD to build further</td></tr>
+              <tr><td class="py-2.5 pr-4 font-medium text-white">Physical Health</td><td class="py-2.5">Healthy weight gain, strength & stamina remain key focus</td></tr>
+              <tr><td class="py-2.5 pr-4 font-medium text-white">Sleep</td><td class="py-2.5">Previously averaged 7.44 hrs · 8.0 hr target remains</td></tr>
+              <tr><td class="py-2.5 pr-4 font-medium text-white">Reading & Hobbies</td><td class="py-2.5">800+ manga/manhua bookmarks · chess, guitar & music</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add Calendar Block Modal -->
+  <div id="modal-block" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card bento-card-glow w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white" id="modal-block-title">Add Calendar Block</h3>
+        <button id="btn-close-block-modal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="block-form" class="space-y-3">
+        <input type="hidden" id="block-edit-id" />
+        <div>
+          <label class="text-xs text-zinc-400 block mb-1">Task / Activity</label>
+          <input id="block-title-input" required type="text" placeholder="e.g. STAAD.Pro Practice" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Day</label>
+            <select id="block-day-input" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-2 py-2 text-xs text-white outline-none">
+              <option value="0">Mon</option><option value="1">Tue</option><option value="2">Wed</option>
+              <option value="3">Thu</option><option value="4">Fri</option><option value="5">Sat</option><option value="6">Sun</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Start Hour</label>
+            <input id="block-hour-input" type="number" min="6" max="22" value="16" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-2 py-2 text-xs text-white outline-none" />
+          </div>
+          <div>
+            <label class="text-xs text-zinc-400 block mb-1">Hours</label>
+            <input id="block-dur-input" type="number" min="1" max="5" value="1" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-2 py-2 text-xs text-white outline-none" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input id="block-highlight-input" type="checkbox" class="accent-orange-500" />
+          <label for="block-highlight-input" class="text-xs text-zinc-300">Highlight in glowing amber (priority block)</label>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" id="btn-delete-block" class="hidden text-xs text-rose-400 hover:text-rose-300 px-3 py-2">Delete</button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" id="btn-toggle-block-done" class="hidden btn-ghost text-xs px-3 py-2 rounded-xl">Toggle Done</button>
+            <button type="submit" class="btn-amber text-xs px-4 py-2 rounded-xl">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Habit Modal -->
+  <div id="modal-habit" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card bento-card-glow w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white" id="modal-habit-title">Add Custom Habit</h3>
+        <button id="btn-close-habit-modal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="habit-form" class="space-y-3">
+        <input type="hidden" id="habit-edit-id" />
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Habit Name</label>
+          <input id="habit-title-input" required type="text" placeholder="Habit name..." class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Pillar</label>
+            <select id="habit-pillar-input" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-2 py-2 text-xs text-white outline-none">
+              <option value="BUILD">BUILD</option>
+              <option value="MAINTAIN">MAINTAIN</option>
+              <option value="LIVE">LIVE</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Linked Goal</label>
+            <select id="habit-goal-input" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-2 py-2 text-xs text-white outline-none">
+              <option value="Health">Health</option>
+              <option value="Career">Career</option>
+              <option value="Education">Education</option>
+              <option value="Personal Growth">Personal Growth</option>
+              <option value="Relationships">Relationships</option>
+              <option value="Finance">Finance</option>
+              <option value="Business">Business</option>
+              <option value="Experiences">Experiences</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="btn-modal-delete-habit" class="hidden text-xs text-rose-400 hover:text-rose-300 px-2 py-2">Delete</button>
+          <button type="submit" id="btn-modal-save-habit" class="btn-amber flex-1 py-2 rounded-xl text-sm">Save Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Goal Modal -->
+  <div id="modal-goal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card bento-card-glow w-full max-w-md p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white" id="modal-goal-title">Edit Goal</h3>
+        <button id="btn-close-goal-modal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="goal-form" class="space-y-3">
+        <input type="hidden" id="goal-edit-id" />
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="text-[11px] text-zinc-400 block mb-1">Area Name</label>
+            <input id="goal-area-input" required type="text" placeholder="e.g. Career" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="text-[11px] text-zinc-400 block mb-1">Expected %</label>
+            <input id="goal-expected-input" type="number" min="0" max="100" value="50" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500 font-mono-num" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Goal Description</label>
+          <textarea id="goal-desc-input" required rows="2" placeholder="What does success look like?" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl p-2.5 text-sm text-white outline-none focus:border-orange-500 resize-none"></textarea>
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Milestones (one per line)</label>
+          <textarea id="goal-milestones-input" rows="4" placeholder="Milestone 1&#10;Milestone 2&#10;Milestone 3" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl p-2.5 text-xs text-white outline-none focus:border-orange-500 resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" id="btn-modal-delete-goal" class="hidden text-xs text-rose-400 hover:text-rose-300 px-2 py-2">Delete Goal</button>
+          <button type="submit" class="btn-amber flex-1 py-2 rounded-xl text-sm">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Roadmap Step Modal -->
+  <div id="modal-roadmap" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card bento-card-glow w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Edit Roadmap Step</h3>
+        <button id="btn-close-roadmap-modal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="roadmap-form" class="space-y-3">
+        <input type="hidden" id="roadmap-edit-idx" />
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Step Title</label>
+          <input id="roadmap-title-input" required type="text" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Subtitle / Focus</label>
+          <input id="roadmap-sub-input" type="text" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+        </div>
+        <div>
+          <label class="text-[11px] text-zinc-400 block mb-1">Status</label>
+          <select id="roadmap-status-input" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-xs text-white outline-none">
+            <option value="planned">Planned</option>
+            <option value="in_progress">Active / In Progress</option>
+            <option value="done">Done</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-amber w-full py-2 rounded-xl text-sm">Save Step</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Missions Modal -->
+  <div id="modal-missions" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card bento-card-glow w-full max-w-lg p-5 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white">Edit Daily Mission Pool</h3>
+        <button id="btn-close-missions-modal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="missions-manager-list" class="space-y-2 overflow-y-auto pr-1 flex-1 mb-3"></div>
+      <form id="mission-add-form" class="pt-3 border-t border-white/[0.08] space-y-2">
+        <div class="grid grid-cols-3 gap-2">
+          <input id="new-mission-title" required type="text" placeholder="New mission task..." class="col-span-2 bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-orange-500" />
+          <input id="new-mission-area" type="text" value="Career" placeholder="Goal area" class="bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-xs text-white outline-none focus:border-orange-500" />
+        </div>
+        <div class="flex gap-2">
+          <input id="new-mission-why" type="text" placeholder="Why this matters (optional)" class="flex-1 bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-orange-500" />
+          <button type="submit" class="btn-amber text-xs px-3 py-1.5 rounded-xl shrink-0">Add Mission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generic Quick Text Edit Modal (for Promises / Bucket List) -->
+  <div id="modal-text-edit" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card bento-card-glow w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-white" id="modal-text-title">Edit Item</h3>
+        <button id="btn-close-text-modal" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="text-edit-form" class="space-y-3">
+        <input type="hidden" id="text-edit-kind" />
+        <input type="hidden" id="text-edit-ref" />
+        <input id="text-edit-input" required type="text" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="btn-text-edit-delete" class="hidden text-xs text-rose-400 hover:text-rose-300 px-2 py-2">Delete</button>
+          <button type="submit" class="btn-amber flex-1 py-2 rounded-xl text-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bento-card w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Dashboard Controls</h3>
+        <button id="btn-close-settings" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs text-zinc-300">
+        <div>
+          <label class="block text-zinc-400 mb-1">Active Date</label>
+          <input id="settings-date-input" type="date" class="w-full bg-[#0a0a0d] border border-white/[0.1] rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </div>
+        <p class="text-[11px] text-zinc-500">All progress, habits, trackers, journals, check-ins, and calendar blocks persist automatically in this browser.</p>
+        <div class="pt-2 border-t border-white/[0.08] flex flex-col gap-2">
+          <button id="btn-reset-today" class="btn-ghost py-2 rounded-xl text-xs">Clear Today's Logs Only</button>
+          <button id="btn-reset-all" class="py-2 rounded-xl text-xs border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20">Reset Entire Dashboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ravi_life_os_2027_v1';
+    const TODAY_DEFAULT = '2026-12-17';
+
+    const MISSION_POOL = [
+      { id: 'm1', area: 'Career', title: 'Practice STAAD.Pro modeling for 30 minutes', why: 'Build practical structural analysis skill outside university exams.' },
+      { id: 'm2', area: 'Career', title: 'Sketch or model a simple beam-column detail in AutoCAD or Revit', why: 'Steady hands-on software practice compounds every week.' },
+      { id: 'm3', area: 'Education', title: 'Revise one core Structural or Civil Engineering topic for 25 minutes', why: 'Strong BE fundamentals prepare you for M.Tech and R&B exams.' },
+      { id: 'm4', area: 'Health', title: 'Eat a high-protein, calorie-dense extra snack today', why: 'Healthy weight gain needs consistent surplus meals every day.' },
+      { id: 'm5', area: 'Health', title: 'Complete a 30-minute strength or brisk walk session', why: 'Move toward your 3+ hrs/week Mon–Sat fitness rhythm.' },
+      { id: 'm6', area: 'Health', title: 'Start winding down 30 mins earlier for 8 full hours of sleep', why: 'Upgrading from your 7.44h baseline fuels energy and recovery.' },
+      { id: 'm7', area: 'Relationships', title: 'Have an unhurried 15-minute conversation with a family member or close friend', why: 'Emotional fulfilment grows when you show up without rushing.' },
+      { id: 'm8', area: 'Relationships', title: 'Message a friend you haven’t caught up with recently', why: 'Meaningful friendships need small, genuine check-ins.' },
+      { id: 'm9', area: 'Personal Growth', title: 'Read 1 full chapter of a book (or 30 mins before bed)', why: 'Quiet nightly reading builds focus and lowers stress.' },
+      { id: 'm10', area: 'Personal Growth', title: 'Play 2 thoughtful games of chess and analyze one mistake', why: 'Sharpens patience, foresight, and strategic thinking.' },
+      { id: 'm11', area: 'Experiences', title: 'Spend 20 minutes practicing guitar chords or actively listening to music', why: 'Live in the present — enjoy what you love right now.' },
+      { id: 'm12', area: 'Experiences', title: 'Step outdoors for 20 minutes without your phone', why: 'Fresh air and stillness protect your peace of mind.' },
+      { id: 'm13', area: 'Business', title: 'Jot down 1 idea about boutique hotels or structural consultancy', why: 'Long-term empires start with curiosity and small notes.' },
+      { id: 'm14', area: 'Finance', title: 'Track every rupee spent today & reflect on one smart habit', why: 'Financial independence begins with awareness and discipline.' },
+      { id: 'm15', area: 'Experiences', title: 'Research one spot in Kashmir, Japan, or Switzerland for 15 minutes', why: 'Keep your travel vision vivid and motivating.' }
+    ];
+
+    const DEFAULT_HABITS = [
+      { id: 'h1', title: 'Wake up around 7:00 AM', pillar: 'MAINTAIN', goal: 'Health' },
+      { id: 'h2', title: 'Sleep minimum 8 hours', pillar: 'MAINTAIN', goal: 'Health' },
+      { id: 'h3', title: 'Morning exercise / walk', pillar: 'MAINTAIN', goal: 'Health' },
+      { id: 'h4', title: 'Consistent meals (weight gain)', pillar: 'MAINTAIN', goal: 'Health' },
+      { id: 'h5', title: 'Engineering skill dev (STAAD/Revit/CAD)', pillar: 'BUILD', goal: 'Career' },
+      { id: 'h6', title: 'Academic revision', pillar: 'BUILD', goal: 'Education' },
+      { id: 'h7', title: 'Reading 1 hour before bed', pillar: 'LIVE', goal: 'Personal Growth' },
+      { id: 'h8', title: 'Personal / family / friends time', pillar: 'LIVE', goal: 'Relationships' }
+    ];
+
+    const DEFAULT_AUDIT = [
+      { key: 'family', label: 'Family & Home', baseline: 7.8, current: 7.8 },
+      { key: 'education', label: 'Education & Career', baseline: 7.7, current: 7.7 },
+      { key: 'financial', label: 'Financial & Social', baseline: 7.5, current: 7.5 },
+      { key: 'physical', label: 'Physical Health', baseline: 6.6, current: 6.6 },
+      { key: 'mental', label: 'Mental & Emotional', baseline: 6.0, current: 6.0 }
+    ];
+
+    const DEFAULT_GOALS = [
+      { id: 'g1', area: 'Education', goal: 'Excel in BE Civil Engineering at LDCE & build strong technical roots', baseProgress: 65, progress: 65, expected: 70, trend: 'holding', milestones: [{ t: 'Complete Sem 5 core exams', d: true }, { t: 'Review DRCS & ASA weak areas', d: false }, { t: 'Prepare Sem 6 study schedule', d: false }] },
+      { id: 'g2', area: 'Career', goal: 'Become an excellent structural engineer (STAAD.Pro, Revit, AutoCAD)', baseProgress: 35, progress: 35, expected: 45, trend: 'holding', milestones: [{ t: 'STAAD.Pro modeling basics', d: false }, { t: 'Revit BIM fundamentals', d: false }, { t: 'Build 1 portfolio project', d: false }] },
+      { id: 'g3', area: 'Business', goal: 'Establish structural consultancy & eventually build a hotel empire', baseProgress: 15, progress: 15, expected: 20, trend: 'holding', milestones: [{ t: 'Study local structural firms', d: false }, { t: 'Collect hospitality inspiration', d: false }] },
+      { id: 'g4', area: 'Finance', goal: 'Build wealth, financial independence, and long-term security', baseProgress: 25, progress: 25, expected: 30, trend: 'holding', milestones: [{ t: 'Track monthly expenses', d: false }, { t: 'Build starter savings habit', d: false }] },
+      { id: 'g5', area: 'Health', goal: 'Gain healthy weight, build strength, stamina & 8h sleep', baseProgress: 30, progress: 30, expected: 50, trend: 'holding', milestones: [{ t: '3+ hrs/week exercise (Mon–Sat)', d: false }, { t: 'Consistent calorie-surplus meals', d: false }, { t: 'Avg 8h sleep for 7 nights', d: false }] },
+      { id: 'g6', area: 'Relationships', goal: 'Loving family, meaningful friendships & deeper emotional connections', baseProgress: 55, progress: 55, expected: 65, trend: 'holding', milestones: [{ t: 'Weekly quality family time', d: false }, { t: 'Catch up with close friends', d: false }] },
+      { id: 'g7', area: 'Personal Growth', goal: 'Read daily, chess, discipline & quiet confidence', baseProgress: 60, progress: 60, expected: 65, trend: 'holding', milestones: [{ t: 'Read 1h before bed consistently', d: false }, { t: 'Organize weekly Sunday reviews', d: false }] },
+      { id: 'g8', area: 'Experiences', goal: 'Travel, nature, music, guitar & enjoying the present', baseProgress: 25, progress: 25, expected: 40, trend: 'holding', milestones: [{ t: 'Learn basic guitar chords', d: false }, { t: 'Plan a nature/road trip', d: false }] }
+    ];
+
+    const DEFAULT_ROADMAP = [
+      { step: 1, title: 'B.E. Civil Engineering', sub: 'LDCE Ahmedabad', status: 'in_progress' },
+      { step: 2, title: 'M.Tech Structural Eng', sub: 'Deep specialization', status: 'planned' },
+      { step: 3, title: 'Structural Design Mastery', sub: 'STAAD.Pro · Revit · CAD', status: 'planned' },
+      { step: 4, title: 'Govt. Engineering (R&B)', sub: 'Road & Building Dept.', status: 'planned' },
+      { step: 5, title: 'Structural Consultancy', sub: 'Own practice', status: 'planned' },
+      { step: 6, title: 'Hotel Empire', sub: 'Hospitality expansion', status: 'planned' }
+    ];
+
+    const DEFAULT_BLOCKS = [
+      { id: 'b1', day: 0, hour: 7, dur: 1, title: 'Morning Exercise', highlight: false, done: false },
+      { id: 'b2', day: 0, hour: 17, dur: 2, title: 'STAAD.Pro Practice', highlight: true, done: false },
+      { id: 'b3', day: 1, hour: 7, dur: 1, title: 'Strength & Walk', highlight: false, done: false },
+      { id: 'b4', day: 1, hour: 19, dur: 1, title: 'Academic Revision', highlight: false, done: false },
+      { id: 'b5', day: 2, hour: 7, dur: 1, title: 'Morning Exercise', highlight: false, done: false },
+      { id: 'b6', day: 2, hour: 17, dur: 1, title: 'Revit Modeling', highlight: true, done: false },
+      { id: 'b7', day: 3, hour: 7, dur: 1, title: 'Morning Walk', highlight: false, done: false },
+      { id: 'b8', day: 3, hour: 16, dur: 2, title: 'Deep Work: Civil Eng', highlight: true, done: false },
+      { id: 'b9', day: 3, hour: 21, dur: 1, title: 'Reading (1h)', highlight: false, done: false },
+      { id: 'b10', day: 4, hour: 7, dur: 1, title: 'Morning Exercise', highlight: false, done: false },
+      { id: 'b11', day: 4, hour: 19, dur: 2, title: 'Dinner w/ Friends', highlight: true, done: false },
+      { id: 'b12', day: 5, hour: 8, dur: 1, title: 'Strength Session', highlight: false, done: false },
+      { id: 'b13', day: 5, hour: 18, dur: 1, title: 'Guitar / Chess / Outdoors', highlight: false, done: false },
+      { id: 'b14', day: 6, hour: 10, dur: 1, title: 'Sunday Weekly Review', highlight: true, done: false },
+      { id: 'b15', day: 6, hour: 18, dur: 2, title: 'Family Quality Time', highlight: false, done: false }
+    ];
+
+    const PROMISES = [
+      'Consistency beats intensity.',
+      'Rest is productive.',
+      'Silence is strength.',
+      "Don't compare your timeline with others.",
+      'Enjoy life while building your future.',
+      'Prioritise meaningful work over external validation.',
+      "Don't sacrifice health for achievements.",
+      'Grow without losing your peace.'
+    ];
+
+    const DEFAULT_BUCKET = [
+      { id: 'bk1', text: 'Switzerland', done: false },
+      { id: 'bk2', text: 'Japan', done: false },
+      { id: 'bk3', text: 'Kashmir', done: false },
+      { id: 'bk4', text: 'Andaman', done: false },
+      { id: 'bk5', text: 'Dubai', done: false },
+      { id: 'bk6', text: 'Forests, mountains & waterfalls', done: false },
+      { id: 'bk7', text: 'Camping & road trips', done: false },
+      { id: 'bk8', text: 'Learn to play guitar', done: false },
+      { id: 'bk9', text: 'Read 12 books in 2027', done: false }
+    ];
+
+    const MOODS = [
+      { level: 1, label: 'Rough' }, { level: 2, label: 'Low' }, { level: 3, label: 'Okay' }, { level: 4, label: 'Good' }, { level: 5, label: 'Great' }
+    ];
+    const ENERGIES = [
+      { level: 1, label: 'Empty' }, { level: 2, label: 'Low' }, { level: 3, label: 'Steady' }, { level: 4, label: 'High' }, { level: 5, label: 'Full' }
+    ];
+    const DAY_LABELS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+    const DAY_NUMS = [14, 15, 16, 17, 18, 19, 20];
+
+    function defaultDayData(dateStr) {
+      // Deterministic daily mission pick from date string
+      let hash = 0;
+      for (let i = 0; i < dateStr.length; i++) hash = (hash * 31 + dateStr.charCodeAt(i)) % 997;
+      const missionIdx = hash % MISSION_POOL.length;
+      return {
+        bml: [
+          { pillar: 'BUILD', text: 'Practise STAAD.Pro / Revit for 30 min', done: false },
+          { pillar: 'MAINTAIN', text: 'Exercise 30 min & eat full meals', done: false },
+          { pillar: 'LIVE', text: 'Read before bed or enjoy music', done: false }
+        ],
+        missionId: MISSION_POOL[missionIdx].id,
+        missionDone: false,
+        sleep: 0,
+        moveMin: 0,
+        moveHistory: [],
+        water: 0,
+        readingMin: 0,
+        readingTitle: 'Atomic Habits / Manga',
+        nutrition: { breakfast: false, lunch: false, snack: false, dinner: false },
+        habitsDone: {},
+        mood: 0,
+        energy: 0,
+        journal: '',
+        journalSavedAt: null,
+        captured: []
+      };
+    }
+
+    function createInitialState() {
+      return {
+        activeDate: TODAY_DEFAULT,
+        captureCat: 'BUILD',
+        habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+        audit: JSON.parse(JSON.stringify(DEFAULT_AUDIT)),
+        goals: JSON.parse(JSON.stringify(DEFAULT_GOALS)),
+        roadmap: JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
+        blocks: JSON.parse(JSON.stringify(DEFAULT_BLOCKS)),
+        missions: JSON.parse(JSON.stringify(MISSION_POOL)),
+        promises: PROMISES.slice(),
+        bucket: JSON.parse(JSON.stringify(DEFAULT_BUCKET)),
+        reviews: [],
+        aiLog: [],
+        aiInsight: 'Start logging sleep, meals, exercise, reading, habits, or your daily journal — I will automatically evaluate your standing and update every goal.',
+        days: {
+          [TODAY_DEFAULT]: defaultDayData(TODAY_DEFAULT)
+        }
+      };
+    }
+
+    let state = loadState();
+    let radarChart = null;
+    let activeReviewCadence = 'weekly';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.habits && parsed.days) return parsed;
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getDay(dateStr = state.activeDate) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = defaultDayData(dateStr);
+      }
+      return state.days[dateStr];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function formatDisplayDate(dateStr) {
+      const parts = dateStr.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function shiftDate(dateStr, deltaDays) {
+      const parts = dateStr.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function calcHabitStreak(habitId) {
+      let streak = 0;
+      let cursor = state.activeDate;
+      for (let i = 0; i < 30; i++) {
+        const d = state.days[cursor];
+        if (d && d.habitsDone && d.habitsDone[habitId]) {
+          streak++;
+          cursor = shiftDate(cursor, -1);
+        } else if (i === 0) {
+          cursor = shiftDate(cursor, -1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function calcTodayProgress() {
+      const day = getDay();
+      const habitTotal = state.habits.length || 1;
+      const habitDone = state.habits.filter(h => day.habitsDone[h.id]).length;
+      const bmlDone = day.bml.filter(x => x.done).length;
+      const nutritionDone = Object.values(day.nutrition).filter(Boolean).length;
+      const points =
+        (habitDone / habitTotal) * 40 +
+        (bmlDone / 3) * 20 +
+        (day.missionDone ? 10 : 0) +
+        Math.min(day.water / 8, 1) * 7.5 +
+        Math.min(day.moveMin / 30, 1) * 7.5 +
+        Math.min(day.sleep / 8, 1) * 5 +
+        Math.min(day.readingMin / 60, 1) * 5 +
+        (nutritionDone / 4) * 5;
+      return Math.round(points);
+    }
+
+    function calcOverallAuditScore() {
+      const sum = state.audit.reduce((acc, a) => acc + Number(a.current), 0);
+      return (sum / state.audit.length).toFixed(1);
+    }
+
+    /* ================= AUTO-SYNC & ADAPTIVE AI ENGINE ================= */
+    const AUTO_HABIT_RULES = {
+      h2: { check: d => d.sleep >= 8, label: 'Auto · ≥8h' },
+      h3: { check: d => d.moveMin >= 30, label: 'Auto · ≥30m' },
+      h4: { check: d => Object.values(d.nutrition).filter(Boolean).length >= 4, label: 'Auto · 4/4' },
+      h7: { check: d => d.readingMin >= 60, label: 'Auto · ≥60m' }
+    };
+
+    const POSITIVE_KEYWORDS = ['finished', 'completed', 'done', 'proud', 'consistent', 'good', 'great', 'happy', 'calm', 'peace', 'energized', 'focused', 'learned', 'improved', 'workout', 'exercise', 'walk', 'slept', 'staad', 'revit', 'autocad', 'studied', 'revised', 'family', 'friend', 'guitar', 'chess', 'read', 'grateful', 'progress', 'win'];
+    const FRICTION_KEYWORDS = ['tired', 'exhausted', 'skipped', 'missed', 'late', 'stressed', 'anxious', 'distracted', 'lazy', 'procrastinated', 'bad', 'rough', 'sad', 'lonely', 'overwhelmed', 'unhealthy', 'junk', 'scroll', 'regret', 'burnout'];
+
+    function analyzeJournalText(text) {
+      const lower = String(text || '').toLowerCase();
+      if (!lower.trim()) return { score: 0, posHits: [], negHits: [], domainHits: { health: 0, career: 0, social: 0, growth: 0 } };
+      const posHits = POSITIVE_KEYWORDS.filter(w => lower.includes(w));
+      const negHits = FRICTION_KEYWORDS.filter(w => lower.includes(w));
+      const raw = Math.max(-1, Math.min(1, (posHits.length * 0.25) - (negHits.length * 0.25)));
+      const domainHits = {
+        health: ['sleep', 'slept', 'meal', 'ate', 'eat', 'protein', 'workout', 'exercise', 'walk', 'gym', 'water'].filter(w => lower.includes(w)).length,
+        career: ['staad', 'revit', 'autocad', 'civil', 'structural', 'exam', 'studied', 'revised', 'beam', 'ldce', 'portfolio'].filter(w => lower.includes(w)).length,
+        social: ['family', 'mom', 'dad', 'friend', 'talked', 'dinner', 'connected', 'love', 'call'].filter(w => lower.includes(w)).length,
+        growth: ['read', 'book', 'manga', 'chess', 'guitar', 'music', 'peace', 'journal', 'nature', 'outside'].filter(w => lower.includes(w)).length
+      };
+      return { score: raw, posHits, negHits, domainHits };
+    }
+
+    function syncAutoHabits(day, silent = false) {
+      const changed = [];
+      Object.entries(AUTO_HABIT_RULES).forEach(([hid, rule]) => {
+        if (!state.habits.some(h => h.id === hid)) return;
+        const shouldBeDone = !!rule.check(day);
+        const wasDone = !!day.habitsDone[hid];
+        if (shouldBeDone !== wasDone) {
+          day.habitsDone[hid] = shouldBeDone;
+          const hTitle = state.habits.find(h => h.id === hid)?.title || hid;
+          changed.push({ id: hid, title: hTitle, nowDone: shouldBeDone });
+        }
+      });
+      if (changed.length && !silent) {
+        const first = changed[0];
+        showToast(first.nowDone ? `Auto-ticked: ${first.title}` : `Auto-unchecked: ${first.title}`);
+      }
+      return changed;
+    }
+
+    function recordAiEvent(actionText, impactDelta, details) {
+      if (!Array.isArray(state.aiLog)) state.aiLog = [];
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const sign = impactDelta > 0.005 ? 'up' : impactDelta < -0.005 ? 'down' : 'flat';
+      state.aiLog.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        time: ts,
+        date: state.activeDate,
+        action: actionText,
+        delta: Number(impactDelta.toFixed(2)),
+        sign,
+        details: details || ''
+      });
+      if (state.aiLog.length > 24) state.aiLog = state.aiLog.slice(0, 24);
+    }
+
+    function ensureStateCompatibility() {
+      if (!Array.isArray(state.aiLog)) state.aiLog = [];
+      if (!Array.isArray(state.missions) || !state.missions.length) state.missions = JSON.parse(JSON.stringify(MISSION_POOL));
+      if (!Array.isArray(state.promises) || !state.promises.length) state.promises = PROMISES.slice();
+      if (!state.aiInsight) state.aiInsight = '';
+      state.goals.forEach(g => {
+        if (typeof g.baseProgress !== 'number') {
+          const def = DEFAULT_GOALS.find(x => x.id === g.id);
+          g.baseProgress = def ? def.baseProgress : g.progress;
+        }
+        if (!g.trend) g.trend = 'holding';
+      });
+    }
+
+    function recalculateAdaptiveStanding(reason = '', skipLog = false) {
+      ensureStateCompatibility();
+      const prevOverall = Number(calcOverallAuditScore());
+      const dayKeys = Object.keys(state.days);
+      const activeDay = getDay();
+
+      // Aggregate signals across all logged days
+      let habitRateSum = 0, habitDaysCount = 0;
+      let sleepScoreSum = 0, sleepDays = 0;
+      let moveScoreSum = 0, mealScoreSum = 0, waterScoreSum = 0, readScoreSum = 0;
+      let moodSum = 0, moodDays = 0, energySum = 0, energyDays = 0;
+      let missionsDone = 0, bmlBuild = 0, bmlMaintain = 0, bmlLive = 0;
+      let jSentimentSum = 0, jCount = 0;
+      const jDomains = { health: 0, career: 0, social: 0, growth: 0 };
+
+      dayKeys.forEach(dk => {
+        const d = state.days[dk];
+        if (!d) return;
+        const hTotal = state.habits.length || 1;
+        const hDone = state.habits.filter(h => d.habitsDone && d.habitsDone[h.id]).length;
+        if (hDone > 0) { habitRateSum += hDone / hTotal; habitDaysCount++; }
+        if (d.sleep > 0) { sleepScoreSum += Math.min(d.sleep / 8, 1.08); sleepDays++; }
+        moveScoreSum += Math.min((d.moveMin || 0) / 30, 1.2);
+        mealScoreSum += Object.values(d.nutrition || {}).filter(Boolean).length / 4;
+        waterScoreSum += Math.min((d.water || 0) / 8, 1);
+        readScoreSum += Math.min((d.readingMin || 0) / 60, 1.2);
+        if (d.mood > 0) { moodSum += (d.mood - 3) / 2; moodDays++; } // -1 to +1
+        if (d.energy > 0) { energySum += (d.energy - 3) / 2; energyDays++; }
+        if (d.missionDone) missionsDone++;
+        (d.bml || []).forEach(b => {
+          if (b.done) {
+            if (b.pillar === 'BUILD') bmlBuild++;
+            if (b.pillar === 'MAINTAIN') bmlMaintain++;
+            if (b.pillar === 'LIVE') bmlLive++;
+          }
+        });
+        if (d.journal && d.journal.trim()) {
+          const ja = analyzeJournalText(d.journal);
+          jSentimentSum += ja.score;
+          jCount++;
+          jDomains.health += ja.domainHits.health;
+          jDomains.career += ja.domainHits.career;
+          jDomains.social += ja.domainHits.social;
+          jDomains.growth += ja.domainHits.growth;
+        }
+      });
+
+      const avgHabitRate = habitDaysCount ? habitRateSum / habitDaysCount : 0;
+      const avgMood = moodDays ? moodSum / moodDays : 0;
+      const avgEnergy = energyDays ? energySum / energyDays : 0;
+      const avgJournal = jCount ? jSentimentSum / jCount : 0;
+
+      // Habit-by-goal live completion count (across logged days)
+      const habitGoalBoost = {};
+      state.habits.forEach(h => {
+        const doneCount = dayKeys.reduce((acc, dk) => acc + (state.days[dk]?.habitsDone?.[h.id] ? 1 : 0), 0);
+        habitGoalBoost[h.goal] = (habitGoalBoost[h.goal] || 0) + doneCount;
+      });
+
+      // Review signals
+      const revAvg = state.reviews.length
+        ? state.reviews.reduce((a, r) => a + (r.score - 6) / 4, 0) / state.reviews.length
+        : 0;
+
+      // Calendar blocks completed
+      const calDone = state.blocks.filter(b => b.done).length;
+      const bucketDone = state.bucket.filter(b => b.done).length;
+      const roadmapDone = state.roadmap.filter(r => r.status === 'done').length;
+      const roadmapActive = state.roadmap.filter(r => r.status === 'in_progress').length;
+
+      // 1. Update 5 Life Audit Pillars dynamically around Dec 2026 baseline
+      const clamp10 = v => Math.max(1, Math.min(10, Number(v.toFixed(2))));
+      const pillarAdjust = {
+        family:
+          ((habitGoalBoost['Relationships'] || 0) * 0.14) +
+          (jDomains.social * 0.06) +
+          (bmlLive * 0.08) +
+          (avgMood * 0.25) +
+          (revAvg * 0.22),
+        education:
+          ((habitGoalBoost['Education'] || 0) * 0.12) +
+          ((habitGoalBoost['Career'] || 0) * 0.14) +
+          (bmlBuild * 0.10) +
+          (calDone * 0.04) +
+          (jDomains.career * 0.06) +
+          (missionsDone * 0.08) +
+          (roadmapDone * 0.2) +
+          (roadmapActive * 0.05),
+        financial:
+          ((habitGoalBoost['Finance'] || 0) * 0.14) +
+          ((habitGoalBoost['Business'] || 0) * 0.12) +
+          (avgHabitRate * 0.28) +
+          (calDone * 0.03) +
+          (missionsDone * 0.05) +
+          (revAvg * 0.18),
+        physical:
+          (sleepDays ? (sleepScoreSum / sleepDays - 0.65) * 0.55 : 0) +
+          (moveScoreSum * 0.22) +
+          (mealScoreSum * 0.24) +
+          (waterScoreSum * 0.14) +
+          (bmlMaintain * 0.09) +
+          (jDomains.health * 0.05) +
+          (avgEnergy * 0.25),
+        mental:
+          (readScoreSum * 0.20) +
+          (bmlLive * 0.10) +
+          (avgMood * 0.45) +
+          (avgEnergy * 0.20) +
+          (avgJournal * 0.40) +
+          (jDomains.growth * 0.05) +
+          (bucketDone * 0.06) +
+          (revAvg * 0.28)
+      };
+
+      state.audit.forEach(a => {
+        const delta = pillarAdjust[a.key] || 0;
+        const newVal = clamp10(a.baseline + Math.max(-1.2, Math.min(2.2, delta)));
+        a.deltaFromBase = Number((newVal - a.baseline).toFixed(2));
+        a.trend = newVal > a.baseline + 0.03 ? 'improving' : newVal < a.baseline - 0.03 ? 'dipping' : 'holding';
+        a.current = newVal;
+      });
+
+      // 2. Update 8 Goal Areas dynamically
+      const clamp100 = v => Math.max(0, Math.min(100, Math.round(v)));
+      state.goals.forEach(g => {
+        const msDone = g.milestones.filter(m => m.d).length;
+        const msTotal = g.milestones.length || 1;
+        const msRatio = msDone / msTotal;
+        const hCount = habitGoalBoost[g.area] || 0;
+        let boost = hCount * 4 + msRatio * 18;
+        if (g.area === 'Education') boost += bmlBuild * 3 + jDomains.career * 2 + roadmapDone * 5;
+        if (g.area === 'Career') boost += bmlBuild * 4 + missionsDone * 2 + jDomains.career * 3 + calDone * 1.5;
+        if (g.area === 'Business') boost += missionsDone * 2 + revAvg * 4;
+        if (g.area === 'Finance') boost += avgHabitRate * 6 + revAvg * 4;
+        if (g.area === 'Health') boost += moveScoreSum * 5 + mealScoreSum * 6 + (sleepDays ? (sleepScoreSum / sleepDays) * 5 : 0) + waterScoreSum * 2 + bmlMaintain * 3;
+        if (g.area === 'Relationships') boost += bmlLive * 3 + jDomains.social * 3 + avgMood * 5;
+        if (g.area === 'Personal Growth') boost += readScoreSum * 6 + avgJournal * 5 + state.reviews.length * 3 + jDomains.growth * 2;
+        if (g.area === 'Experiences') boost += bucketDone * 6 + jDomains.growth * 3 + bmlLive * 2;
+
+        const nextProg = clamp100(g.baseProgress + boost);
+        g.delta = nextProg - g.baseProgress;
+        g.trend = nextProg > g.baseProgress ? 'improving' : nextProg < g.baseProgress ? 'dipping' : 'holding';
+        g.progress = nextProg;
+      });
+
+      const newOverall = Number(calcOverallAuditScore());
+      const diff = newOverall - prevOverall;
+
+      // Generate concise live AI coaching insight
+      const bestPillar = state.audit.slice().sort((a, b) => (b.deltaFromBase || 0) - (a.deltaFromBase || 0))[0];
+      const weakPillar = state.audit.slice().sort((a, b) => a.current - b.current)[0];
+      const activeJournalAnalysis = analyzeJournalText(activeDay.journal);
+      let note = '';
+      if (reason) {
+        if (diff > 0.005) note = `Last update (“${reason}”) improved your overall score by +${diff.toFixed(2)} to ${newOverall.toFixed(1)}/10. `;
+        else if (diff < -0.005) note = `Last update (“${reason}”) dipped your overall score by ${diff.toFixed(2)} to ${newOverall.toFixed(1)}/10. `;
+        else note = `Last update (“${reason}”) recorded — standing steady at ${newOverall.toFixed(1)}/10. `;
+      } else {
+        note = `Overall standing: ${newOverall.toFixed(1)}/10. `;
+      }
+      if (activeJournalAnalysis.negHits.length > activeJournalAnalysis.posHits.length) {
+        note += `Your journal shows some fatigue (${activeJournalAnalysis.negHits.slice(0,2).join(', ')}) — protect your 8h sleep today.`;
+      } else if (bestPillar && (bestPillar.deltaFromBase || 0) > 0.05) {
+        note += `Strongest momentum in ${bestPillar.label} (+${bestPillar.deltaFromBase.toFixed(2)}). Keep nudging ${weakPillar.label} (${weakPillar.current.toFixed(1)}/10).`;
+      } else {
+        note += `Lowest baseline area is ${weakPillar.label} (${weakPillar.current.toFixed(1)}/10) — small daily wins here lift your whole Life OS.`;
+      }
+      state.aiInsight = note;
+
+      if (reason && !skipLog) {
+        recordAiEvent(reason, diff, note);
+      }
+    }
+
+    /* ================= RENDER: TODAY ================= */
+    function renderToday() {
+      const day = getDay();
+      document.getElementById('header-date').textContent = `${formatDisplayDate(state.activeDate)} · Build · Connect · Experience`;
+      const overallAudit = calcOverallAuditScore();
+      document.getElementById('header-audit-score').textContent = overallAudit;
+
+      // Progress Ring
+      const pct = calcTodayProgress();
+      const circ = 251.33;
+      document.getElementById('today-ring-arc').style.strokeDashoffset = circ * (1 - pct / 100);
+      document.getElementById('today-ring-label').textContent = `${pct}%`;
+      document.getElementById('today-ring-inner').textContent = `${pct}%`;
+      const habitsDoneCount = state.habits.filter(h => day.habitsDone[h.id]).length;
+      document.getElementById('today-completed-summary').textContent = `${habitsDoneCount} of ${state.habits.length} habits done`;
+      document.getElementById('today-sub-status').textContent =
+        pct >= 80 ? 'Strong execution today!' : pct >= 45 ? 'Steady momentum going' : 'One small step at a time';
+
+      // Quick capture category buttons
+      document.querySelectorAll('.capcat-btn').forEach(btn => {
+        const isActive = btn.dataset.capcat === state.captureCat;
+        btn.className = isActive
+          ? 'capcat-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-orange-500/20 text-orange-300 border border-orange-500/40'
+          : 'capcat-btn text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/5 text-zinc-400 border border-white/10 hover:text-zinc-200';
+      });
+      const capList = document.getElementById('captured-list');
+      capList.innerHTML = day.captured.map(item => `
+        <span class="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-zinc-200">
+          <span class="text-[9px] font-bold text-orange-400">${item.cat}</span>
+          <span>${escapeHtml(item.text)}</span>
+          <button data-del-cap="${item.id}" class="text-zinc-500 hover:text-rose-400 ml-0.5">&times;</button>
+        </span>
+      `).join('') || '<span class="text-[11px] text-zinc-500">Drop a stray thought above to keep your mind clear.</span>';
+
+      // BUILD / MAINTAIN / LIVE
+      const bmlDone = day.bml.filter(x => x.done).length;
+      document.getElementById('bml-count').textContent = `${bmlDone}/3`;
+      document.getElementById('bml-list').innerHTML = day.bml.map((item, idx) => `
+        <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/[0.06] hover:border-white/[0.12] transition">
+          <button data-bml-toggle="${idx}" class="check-circle ${item.done ? 'checked' : ''}" aria-label="Toggle ${item.pillar}">
+            ${item.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+          </button>
+          <div class="min-w-0 flex-1">
+            <span class="text-[9px] font-bold tracking-wider uppercase ${item.pillar === 'BUILD' ? 'text-orange-400' : item.pillar === 'MAINTAIN' ? 'text-emerald-400' : 'text-rose-300'}">${item.pillar}</span>
+            <input data-bml-text="${idx}" type="text" value="${escapeHtml(item.text)}" class="w-full bg-transparent text-xs sm:text-[13px] outline-none ${item.done ? 'line-through text-zinc-500' : 'text-zinc-100'}" />
+          </div>
+        </div>
+      `).join('');
+
+      // Daily Random Mission
+      const missionList = (state.missions && state.missions.length) ? state.missions : MISSION_POOL;
+      const mission = missionList.find(m => m.id === day.missionId) || missionList[0];
+      document.getElementById('mission-area-badge').textContent = mission.area;
+      document.getElementById('mission-title').textContent = mission.title;
+      document.getElementById('mission-why').textContent = mission.why;
+      const mBtn = document.getElementById('btn-complete-mission');
+      if (day.missionDone) {
+        mBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 bg-emerald-500/20 border border-emerald-400/45 text-emerald-300 font-semibold';
+        mBtn.innerHTML = '✓ <span>Mission Completed</span>';
+      } else {
+        mBtn.className = 'btn-amber-bright flex-1 py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5';
+        mBtn.innerHTML = '<span>Complete Mission</span>';
+      }
+
+      // Sleep Tracker
+      document.getElementById('sleep-value').textContent = day.sleep.toFixed(1);
+      const sleepHistory = [];
+      let sleepSum = 0, sleepCount = 0;
+      for (let i = 6; i >= 0; i--) {
+        const ds = shiftDate(state.activeDate, -i);
+        const h = (state.days[ds] && state.days[ds].sleep) ? state.days[ds].sleep : 0;
+        if (h > 0) { sleepSum += h; sleepCount++; }
+        sleepHistory.push({ ds, h, isToday: i === 0 });
+      }
+      document.getElementById('sleep-avg-label').textContent = sleepCount > 0 ? `Avg ${(sleepSum / sleepCount).toFixed(1)}h` : 'Baseline 7.4h';
+      document.getElementById('sleep-bars').innerHTML = sleepHistory.map(item => {
+        const barH = item.h > 0 ? Math.max(18, Math.min(100, (item.h / 10) * 100)) : 12;
+        return `
+          <div class="flex flex-col items-center justify-end h-full gap-1">
+            <div class="sleep-bar ${item.isToday ? 'today' : ''}" style="height:${barH}%;" title="${item.ds}: ${item.h}h"></div>
+          </div>
+        `;
+      }).join('');
+
+      // Move / Exercise
+      document.getElementById('move-minutes').textContent = day.moveMin;
+      const moveCirc = 245.04;
+      const moveRatio = Math.min(day.moveMin / 30, 1);
+      document.getElementById('move-ring-arc').style.strokeDashoffset = moveCirc * (1 - moveRatio);
+      let weekMove = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = state.days[shiftDate(state.activeDate, -i)];
+        if (d) weekMove += (d.moveMin || 0);
+      }
+      document.getElementById('move-week-total').textContent = `${weekMove}m`;
+
+      // Water Tracker
+      document.getElementById('water-count').textContent = day.water;
+      document.getElementById('water-fill').style.height = `${Math.min(100, (day.water / 8) * 100)}%`;
+      document.getElementById('water-dots').innerHTML = Array.from({ length: 8 }, (_, i) => `
+        <span class="h-1.5 flex-1 rounded-full transition-all ${i < day.water ? 'bg-orange-400 shadow-[0_0_6px_rgba(255,107,26,0.7)]' : 'bg-white/10'}"></span>
+      `).join('');
+
+      // Habits List
+      document.getElementById('habits-count-label').textContent = `${habitsDoneCount}/${state.habits.length} today`;
+      document.getElementById('habits-list').innerHTML = state.habits.map(h => {
+        const done = !!day.habitsDone[h.id];
+        const dots = Array.from({ length: 7 }, (_, i) => {
+          const ds = shiftDate(state.activeDate, -(6 - i));
+          const isD = state.days[ds] && state.days[ds].habitsDone && state.days[ds].habitsDone[h.id];
+          return `<span class="w-1.5 h-1.5 rounded-full ${isD ? 'bg-orange-400' : 'bg-white/15'}"></span>`;
+        }).join('');
+        const st = calcHabitStreak(h.id);
+        return `
+          <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-white/[0.025] border border-white/[0.05] hover:border-white/[0.12] transition group">
+            <button data-habit-toggle="${h.id}" class="check-circle ${done ? 'checked' : ''}" aria-label="Toggle ${escapeHtml(h.title)}">
+              ${done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </button>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-[13px] truncate ${done ? 'text-zinc-400 line-through' : 'text-zinc-100'}">${escapeHtml(h.title)}</div>
+              <div class="text-[9px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                <span>${h.pillar} → ${h.goal}</span>
+                ${AUTO_HABIT_RULES[h.id] ? `<span class="px-1.5 py-[1px] rounded bg-orange-500/15 text-orange-300 border border-orange-500/30 font-semibold">${AUTO_HABIT_RULES[h.id].label}</span>` : ''}
+              </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-1">${dots}</div>
+            <span class="font-mono-num text-[10px] text-zinc-400 w-7 text-right">${st}d</span>
+            <button data-habit-edit="${h.id}" class="opacity-60 sm:opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-orange-300 transition text-[11px] px-1" title="Edit habit">✎</button>
+            <button data-habit-del="${h.id}" class="opacity-60 sm:opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-rose-400 transition text-xs px-1" title="Remove habit">&times;</button>
+          </div>
+        `;
+      }).join('');
+
+      // Reading
+      document.getElementById('reading-title-input').value = day.readingTitle || 'Atomic Habits / Manga';
+      document.getElementById('reading-mins').textContent = day.readingMin;
+      document.getElementById('reading-bar').style.width = `${Math.min(100, (day.readingMin / 60) * 100)}%`;
+
+      // Nutrition
+      const meals = [
+        { k: 'breakfast', l: 'Breakfast' },
+        { k: 'lunch', l: 'Lunch' },
+        { k: 'snack', l: 'Calorie Snack' },
+        { k: 'dinner', l: 'Dinner' }
+      ];
+      const nutrDone = Object.values(day.nutrition).filter(Boolean).length;
+      document.getElementById('nutrition-count').textContent = `${nutrDone}/4`;
+      document.getElementById('nutrition-list').innerHTML = meals.map(m => {
+        const active = !!day.nutrition[m.k];
+        return `
+          <button data-meal-toggle="${m.k}" class="px-2.5 py-2 rounded-xl text-xs font-medium border text-left transition flex items-center justify-between ${active ? 'bg-orange-500/20 border-orange-500/50 text-orange-200' : 'bg-white/[0.03] border-white/[0.07] text-zinc-400 hover:text-zinc-200'}">
+            <span>${m.l}</span>
+            <span>${active ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Mood & Energy signal tiles
+      document.getElementById('mood-tiles').innerHTML = MOODS.map(m => renderSignalTile('mood', m.level, m.label, day.mood === m.level)).join('');
+      document.getElementById('energy-tiles').innerHTML = ENERGIES.map(e => renderSignalTile('energy', e.level, e.label, day.energy === e.level)).join('');
+
+      // Journal
+      const jInput = document.getElementById('daily-journal-input');
+      if (document.activeElement !== jInput) jInput.value = day.journal || '';
+      document.getElementById('journal-char-count').textContent = `${(day.journal || '').length} chars`;
+      document.getElementById('checkin-saved-tag').textContent = day.journalSavedAt ? `Saved ${day.journalSavedAt}` : (day.mood || day.energy ? 'Check-in active' : 'Not saved yet');
+
+      // Streaks
+      const missionStreak = calcFlagStreak('missionDone');
+      const moveStreak = calcThresholdStreak('moveMin', 20);
+      const readStreak = calcThresholdStreak('readingMin', 20);
+      document.getElementById('streaks-grid').innerHTML = [
+        { label: 'Missions', val: missionStreak, note: 'Daily goal tasks' },
+        { label: 'Active Days', val: moveStreak, note: '20m+ move' },
+        { label: 'Reading', val: readStreak, note: '20m+ nightly' }
+      ].map(s => `
+        <div class="rounded-xl p-3 bg-white/[0.03] border border-white/[0.06] flex flex-col">
+          <div class="font-mono-num text-2xl sm:text-3xl font-bold" style="color:${s.val > 0 ? '#ff6f87' : '#6f6f7a'}; text-shadow:${s.val > 0 ? '0 0 18px rgba(255,93,120,0.45)' : 'none'}">${s.val}</div>
+          <div class="text-xs font-semibold text-zinc-200 mt-0.5">${s.label}</div>
+          <div class="text-[10px] text-zinc-500">${s.note}</div>
+        </div>
+      `).join('');
+
+      // Mini Life Audit Bars
+      document.getElementById('today-audit-bars').innerHTML = state.audit.map(a => `
+        <div class="rounded-xl p-2.5 bg-white/[0.03] border border-white/[0.06]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-medium text-zinc-300 truncate pr-1">${a.label.split(' ')[0]}</span>
+            <span class="font-mono-num text-xs font-bold text-orange-400">${Number(a.current).toFixed(1)}</span>
+          </div>
+          <div class="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${(a.current / 10) * 100}%; background: linear-gradient(90deg, #ff6b1a, #ffba6b);"></div>
+          </div>
+        </div>
+      `).join('');
+      const pulseEl = document.getElementById('today-ai-pulse');
+      if (pulseEl) pulseEl.textContent = state.aiInsight || 'Evaluating your habits, trackers & thoughts automatically.';
+    }
+
+    function renderSignalTile(kind, level, label, isActive) {
+      const bars = [1, 2, 3, 4, 5].map(i => `<span class="bar ${i <= level ? 'lit' : ''}" style="height:${6 + i * 3}px;"></span>`).join('');
+      return `
+        <button data-${kind}-set="${level}" class="signal-tile ${isActive ? 'active' : ''}">
+          <div class="flex items-end gap-[2px] h-[21px]">${bars}</div>
+          <span class="text-[10px] font-medium ${isActive ? 'text-orange-200' : 'text-zinc-400'}">${label}</span>
+        </button>
+      `;
+    }
+
+    function calcFlagStreak(field) {
+      let streak = 0, cursor = state.activeDate;
+      for (let i = 0; i < 30; i++) {
+        const d = state.days[cursor];
+        if (d && d[field]) { streak++; cursor = shiftDate(cursor, -1); }
+        else if (i === 0) cursor = shiftDate(cursor, -1);
+        else break;
+      }
+      return streak;
+    }
+    function calcThresholdStreak(field, minVal) {
+      let streak = 0, cursor = state.activeDate;
+      for (let i = 0; i < 30; i++) {
+        const d = state.days[cursor];
+        if (d && (d[field] || 0) >= minVal) { streak++; cursor = shiftDate(cursor, -1); }
+        else if (i === 0) cursor = shiftDate(cursor, -1);
+        else break;
+      }
+      return streak;
+    }
+
+    /* ================= RENDER: WEEK CALENDAR ================= */
+    function renderWeek() {
+      const header = document.getElementById('calendar-header');
+      header.innerHTML = `<div></div>` + DAY_LABELS.map((lbl, i) => `
+        <div class="text-center py-2 rounded-xl ${i === 3 ? 'bg-orange-500/15 border border-orange-500/40' : 'bg-white/[0.02] border border-white/[0.05]'}">
+          <div class="text-[10px] font-semibold tracking-wider ${i === 3 ? 'text-orange-300' : 'text-zinc-500'}">${lbl}</div>
+          <div class="font-mono-num text-sm font-bold ${i === 3 ? 'text-white' : 'text-zinc-300'}">${DAY_NUMS[i]}</div>
+        </div>
+      `).join('');
+
+      const hours = [];
+      for (let h = 6; h <= 22; h++) hours.push(h);
+
+      let gridHtml = '';
+      hours.forEach(h => {
+        const lbl = `${String(h).padStart(2, '0')}:00`;
+        gridHtml += `<div class="text-[10px] font-mono-num text-zinc-500 text-right pr-2 pt-1 h-12 border-t border-white/[0.04]">${lbl}</div>`;
+        for (let d = 0; d < 7; d++) {
+          const matching = state.blocks.filter(b => b.day === d && b.hour === h);
+          const blocksHtml = matching.map(b => `
+            <div data-edit-block="${b.id}" class="calendar-block absolute inset-x-0.5 top-0.5 z-10 ${b.highlight ? 'orange' : ''} ${b.done ? 'completed' : ''}" style="height: calc(${b.dur * 48}px - 4px);">
+              <div class="font-semibold text-white truncate">${escapeHtml(b.title)}</div>
+              <div class="text-[9px] text-white/70 font-mono-num">${String(b.hour).padStart(2,'0')}:00 · ${b.dur}h</div>
+            </div>
+          `).join('');
+          gridHtml += `<div data-cell-day="${d}" data-cell-hour="${h}" class="relative h-12 border-t border-l border-white/[0.04] hover:bg-white/[0.025] transition cursor-pointer">${blocksHtml}</div>`;
+        }
+      });
+      document.getElementById('calendar-grid').innerHTML = gridHtml;
+
+      const totalBlocks = state.blocks.length;
+      const doneBlocks = state.blocks.filter(b => b.done).length;
+      const totalPlannedHrs = state.blocks.reduce((a, b) => a + Number(b.dur), 0);
+      const day = getDay();
+      document.getElementById('week-numbers-strip').innerHTML = [
+        { k: 'Blocks Done', v: `${doneBlocks}/${totalBlocks}` },
+        { k: 'Planned Hours', v: `${totalPlannedHrs}h` },
+        { k: 'Today Move', v: `${day.moveMin}m` },
+        { k: 'Today Habits', v: `${state.habits.filter(h => day.habitsDone[h.id]).length}/${state.habits.length}` }
+      ].map(s => `
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-zinc-500">${s.k}</div>
+          <div class="font-mono-num text-xl font-bold text-white">${s.v}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ================= RENDER: GOALS & AUDIT ================= */
+    function renderGoals() {
+      recalculateAdaptiveStanding('', true);
+      const overall = calcOverallAuditScore();
+      document.getElementById('goals-overall-score').textContent = overall;
+      document.getElementById('header-audit-score').textContent = overall;
+      const insightEl = document.getElementById('goals-ai-insight');
+      if (insightEl) insightEl.textContent = state.aiInsight || 'Evaluating your habits, trackers, check-ins, and journal.';
+
+      document.getElementById('audit-sliders').innerHTML = state.audit.map(a => {
+        const d = a.deltaFromBase || 0;
+        const deltaStr = d > 0.005 ? `+${d.toFixed(2)}` : d < -0.005 ? `${d.toFixed(2)}` : '0.00';
+        const badgeCls = d > 0.03 ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/35'
+          : d < -0.03 ? 'text-rose-300 bg-rose-500/15 border-rose-400/35'
+          : 'text-zinc-400 bg-white/[0.04] border-white/[0.08]';
+        const trendLbl = d > 0.03 ? '↑ Improving' : d < -0.03 ? '↓ Needs focus' : '→ Baseline';
+        return `
+        <div class="p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.06]">
+          <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+            <span class="font-medium text-zinc-100">${a.label}</span>
+            <div class="flex items-center gap-2 font-mono-num">
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full border ${badgeCls}">${trendLbl} ${deltaStr}</span>
+              <span class="text-zinc-500 text-[10px]">Base ${a.baseline.toFixed(1)}</span>
+              <span class="font-bold text-orange-400 text-sm">${Number(a.current).toFixed(1)}</span>
+            </div>
+          </div>
+          <div class="relative h-2 rounded-full bg-white/[0.08] overflow-hidden">
+            <div class="absolute top-0 bottom-0 w-0.5 bg-white/60 z-10" style="left:${(a.baseline / 10) * 100}%;" title="Dec 2026 Baseline ${a.baseline}"></div>
+            <div class="h-full rounded-full transition-all duration-300" style="width:${(a.current / 10) * 100}%; background: linear-gradient(90deg, #ff6b1a, #ffbe6b);"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('goals-grid').innerHTML = state.goals.map(g => {
+        const d = g.delta || 0;
+        const deltaBadge = d > 0 ? `<span class="text-[10px] font-mono-num text-emerald-300">+${d}% AI</span>`
+          : d < 0 ? `<span class="text-[10px] font-mono-num text-rose-300">${d}% AI</span>`
+          : `<span class="text-[10px] font-mono-num text-zinc-500">Base ${g.baseProgress}%</span>`;
+        return `
+        <div class="bento-card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1.5 gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 truncate">${escapeHtml(g.area)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${deltaBadge}
+                <span class="font-mono-num text-xs font-bold text-white">${g.progress}%</span>
+                <button data-goal-edit="${g.id}" class="text-zinc-500 hover:text-orange-300 transition text-[11px] px-1" title="Edit goal & milestones">✎</button>
+              </div>
+            </div>
+            <p class="text-xs text-zinc-300 leading-relaxed mb-3">${escapeHtml(g.goal)}</p>
+
+            <!-- Actual vs Expected bar -->
+            <div class="mb-1">
+              <div class="flex justify-between text-[10px] text-zinc-500 mb-1">
+                <span>AI Progress vs Expected (${g.expected}%)</span>
+                <span class="${g.progress >= g.expected ? 'text-emerald-400' : 'text-amber-400'}">${g.progress >= g.expected ? 'On track' : (g.expected - g.progress) + '% behind'}</span>
+              </div>
+              <div class="relative h-2 rounded-full bg-white/[0.08] overflow-hidden">
+                <div class="absolute top-0 bottom-0 w-0.5 bg-white/70 z-10" style="left:${g.expected}%;" title="Expected ${g.expected}%"></div>
+                <div class="h-full rounded-full transition-all duration-300" style="width:${g.progress}%; background: linear-gradient(90deg, #ff6b1a, #ffbe6b);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-white/[0.06] space-y-1.5">
+            ${g.milestones.map((m, mi) => `
+              <button data-goal-ms="${g.id}:${mi}" class="w-full flex items-center gap-2 text-left text-[11px] group">
+                <span class="w-3.5 h-3.5 rounded flex items-center justify-center border ${m.d ? 'bg-orange-500 border-orange-400 text-white' : 'border-white/25'} shrink-0 text-[9px]">${m.d ? '✓' : ''}</span>
+                <span class="${m.d ? 'line-through text-zinc-500' : 'text-zinc-300 group-hover:text-white'} truncate">${escapeHtml(m.t)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
+      }).join('');
+
+      const logEl = document.getElementById('ai-impact-log');
+      const logCountEl = document.getElementById('ai-log-count');
+      if (logCountEl) logCountEl.textContent = `${(state.aiLog || []).length} events`;
+      if (logEl) {
+        logEl.innerHTML = (state.aiLog || []).length
+          ? state.aiLog.map(ev => {
+            const cls = ev.sign === 'up' ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30'
+              : ev.sign === 'down' ? 'text-rose-300 bg-rose-500/15 border-rose-400/30'
+              : 'text-zinc-400 bg-white/[0.05] border-white/[0.08]';
+            const dStr = ev.delta > 0 ? `+${ev.delta.toFixed(2)}` : ev.delta < 0 ? ev.delta.toFixed(2) : '0.00';
+            return `
+              <div class="p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.06] flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-zinc-100">${escapeHtml(ev.action)}</div>
+                  <div class="text-[10px] text-zinc-500 mt-0.5">${ev.date} · ${ev.time}</div>
+                </div>
+                <span class="font-mono-num text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${cls}">${dStr}</span>
+              </div>`;
+          }).join('')
+          : '<div class="text-xs text-zinc-500 py-4 text-center">Log a habit, sleep, meal, exercise, reading session, or journal entry — every change will be evaluated here.</div>';
+      }
+
+      document.getElementById('roadmap-grid').innerHTML = state.roadmap.map((r, idx) => {
+        const badge = r.status === 'done' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+          : r.status === 'in_progress' ? 'bg-orange-500/20 text-orange-300 border-orange-400/40'
+          : 'bg-white/5 text-zinc-400 border-white/10';
+        const label = r.status === 'done' ? 'Done' : r.status === 'in_progress' ? 'Active' : 'Planned';
+        return `
+          <div data-roadmap-idx="${idx}" class="cursor-pointer text-left p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] hover:border-orange-500/45 transition flex flex-col justify-between gap-2 group relative">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-mono-num text-xs font-bold text-orange-400">0${r.step}</span>
+              <div class="flex items-center gap-1">
+                <span class="text-[9px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badge}">${label}</span>
+                <button data-roadmap-edit="${idx}" class="text-zinc-500 hover:text-orange-300 text-[11px] px-0.5" title="Edit step">✎</button>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white leading-snug">${escapeHtml(r.title)}</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(r.sub)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderRadarChart();
+    }
+
+    function renderRadarChart() {
+      const ctx = document.getElementById('auditRadarChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      const labels = state.audit.map(a => a.label);
+      const baseData = state.audit.map(a => a.baseline);
+      const curData = state.audit.map(a => a.current);
+      if (radarChart) radarChart.destroy();
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Dec 13 Baseline',
+              data: baseData,
+              borderColor: 'rgba(255,255,255,0.4)',
+              backgroundColor: 'rgba(255,255,255,0.06)',
+              borderWidth: 1.5,
+              borderDash: [4, 4],
+              pointRadius: 2
+            },
+            {
+              label: 'Current Score',
+              data: curData,
+              borderColor: '#ff7a22',
+              backgroundColor: 'rgba(255, 107, 26, 0.22)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#ff9e3d',
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { stepSize: 2, color: '#6b6b76', backdropColor: 'transparent', font: { size: 9 } },
+              grid: { color: 'rgba(255,255,255,0.08)' },
+              angleLines: { color: 'rgba(255,255,255,0.08)' },
+              pointLabels: { color: '#d4d4dc', font: { size: 11, weight: 500 } }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    /* ================= RENDER: CHECK-IN & JOURNAL ================= */
+    function renderCheckin() {
+      const descs = {
+        weekly: 'Every Sunday — review habits, physical progress, and BUILD · MAINTAIN · LIVE balance.',
+        monthly: 'Month-end — zoom out on bigger goals, weight gain trajectory, and engineering portfolio.',
+        quarterly: 'March · June · September · December — recalculate your Life Audit standing.'
+      };
+      document.getElementById('review-cadence-desc').textContent = descs[activeReviewCadence];
+
+      document.getElementById('reviews-count').textContent = `${state.reviews.length} saved`;
+      document.getElementById('reviews-history').innerHTML = state.reviews.length
+        ? state.reviews.slice().reverse().map(r => `
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-orange-400">${r.cadence} · ${r.date}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-mono-num text-xs font-bold text-white">${r.score}/10</span>
+                <button data-review-del="${r.id}" class="text-zinc-500 hover:text-rose-400 text-xs" title="Delete review">&times;</button>
+              </div>
+            </div>
+            ${r.q1 ? `<p class="text-xs text-zinc-200"><strong class="text-zinc-400 font-medium">Wins:</strong> ${escapeHtml(r.q1)}</p>` : ''}
+            ${r.q2 ? `<p class="text-xs text-zinc-300"><strong class="text-zinc-400 font-medium">Friction:</strong> ${escapeHtml(r.q2)}</p>` : ''}
+            ${r.health ? `<p class="text-[11px] text-emerald-300/90">Health: ${escapeHtml(r.health)}</p>` : ''}
+            ${r.q3 ? `<p class="text-[11px] text-orange-200">Next Focus: ${escapeHtml(r.q3)}</p>` : ''}
+          </div>
+        `).join('')
+        : '<div class="text-xs text-zinc-500 py-6 text-center">No saved reviews yet. Fill out your first Sunday check-in on the left!</div>';
+
+      const journalEntries = Object.entries(state.days)
+        .filter(([_, d]) => (d.journal && d.journal.trim()) || d.mood || d.energy)
+        .sort((a, b) => b[0].localeCompare(a[0]));
+      document.getElementById('journals-count').textContent = `${journalEntries.length} entries`;
+      document.getElementById('journals-history').innerHTML = journalEntries.length
+        ? journalEntries.map(([ds, d]) => {
+          const moodLbl = MOODS.find(m => m.level === d.mood)?.label || '—';
+          const energyLbl = ENERGIES.find(e => e.level === d.energy)?.label || '—';
+          return `
+            <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-semibold text-orange-300">${formatDisplayDate(ds)}</span>
+                <span class="text-zinc-400 font-mono-num">Mood: ${moodLbl} · Energy: ${energyLbl}</span>
+              </div>
+              <p class="text-xs text-zinc-200 leading-relaxed">${d.journal ? escapeHtml(d.journal) : '<span class="text-zinc-500 italic">Mood/energy logged without journal text.</span>'}</p>
+            </div>
+          `;
+        }).join('')
+        : '<div class="text-xs text-zinc-500 py-6 text-center">Your daily mood, energy, and micro-journal logs will appear here.</div>';
+    }
+
+    /* ================= RENDER: VISION ================= */
+    function renderVision() {
+      ensureStateCompatibility();
+      document.getElementById('promises-list').innerHTML = state.promises.map((p, i) => `
+        <li class="flex items-start justify-between gap-2 group py-0.5">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="font-mono-num text-xs font-bold text-orange-400 w-5 shrink-0">${i + 1}.</span>
+            <span class="break-words">${escapeHtml(p)}</span>
+          </div>
+          <button data-promise-edit="${i}" class="opacity-60 sm:opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-orange-300 text-[11px] shrink-0 px-1" title="Edit promise">✎</button>
+        </li>
+      `).join('');
+
+      const doneCount = state.bucket.filter(b => b.done).length;
+      document.getElementById('bucket-count').textContent = `${doneCount}/${state.bucket.length}`;
+      document.getElementById('bucket-list').innerHTML = state.bucket.map(b => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] hover:border-orange-500/40 transition group">
+          <button data-bucket-toggle="${b.id}" class="flex items-center gap-2.5 text-left min-w-0 flex-1">
+            <span class="check-circle ${b.done ? 'checked' : ''}">
+              ${b.done ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+            </span>
+            <span class="text-xs sm:text-sm truncate ${b.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${escapeHtml(b.text)}</span>
+          </button>
+          <button data-bucket-edit="${b.id}" class="opacity-60 sm:opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-orange-300 text-[11px] px-1 shrink-0" title="Edit item">✎</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      if (tabName === 'today') renderToday();
+      if (tabName === 'week') renderWeek();
+      if (tabName === 'goals') renderGoals();
+      if (tabName === 'checkin') renderCheckin();
+      if (tabName === 'vision') renderVision();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    /* ================= EVENT BINDINGS ================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tab navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll('[data-goto]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+      });
+
+      // Quick Capture
+      document.querySelectorAll('.capcat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.captureCat = btn.dataset.capcat;
+          saveState();
+          renderToday();
+        });
+      });
+      document.getElementById('btn-sort-thought').addEventListener('click', () => {
+        const inp = document.getElementById('quick-capture-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const day = getDay();
+        day.captured.unshift({ id: Date.now().toString(36), cat: state.captureCat, text: txt });
+        inp.value = '';
+        saveState();
+        renderToday();
+        showToast(`Sorted under ${state.captureCat}`);
+      });
+      document.getElementById('quick-capture-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('btn-sort-thought').click(); }
+      });
+
+      // Mission controls
+      document.getElementById('btn-complete-mission').addEventListener('click', () => {
+        const day = getDay();
+        day.missionDone = !day.missionDone;
+        recalculateAdaptiveStanding(day.missionDone ? 'Completed Daily Mission' : 'Unchecked Daily Mission');
+        saveState();
+        renderToday();
+        if (day.missionDone) showToast('Daily mission completed! AI updated your standing.');
+      });
+      document.getElementById('btn-shuffle-mission').addEventListener('click', () => {
+        const day = getDay();
+        const pool = (state.missions && state.missions.length) ? state.missions : MISSION_POOL;
+        const others = pool.filter(m => m.id !== day.missionId);
+        const pick = (others.length ? others : pool)[Math.floor(Math.random() * (others.length ? others.length : pool.length))];
+        day.missionId = pick.id;
+        day.missionDone = false;
+        saveState();
+        renderToday();
+        showToast(`New ${pick.area} mission drawn`);
+      });
+
+      // Sleep controls (auto-ticks sleep habit at >= 8h)
+      document.getElementById('btn-sleep-plus').addEventListener('click', () => {
+        const day = getDay();
+        day.sleep = Math.min(12, +(day.sleep + 0.5).toFixed(1));
+        syncAutoHabits(day);
+        recalculateAdaptiveStanding(`Sleep updated to ${day.sleep.toFixed(1)}h`);
+        saveState(); renderToday();
+      });
+      document.getElementById('btn-sleep-minus').addEventListener('click', () => {
+        const day = getDay();
+        day.sleep = Math.max(0, +(day.sleep - 0.5).toFixed(1));
+        syncAutoHabits(day);
+        recalculateAdaptiveStanding(`Sleep adjusted to ${day.sleep.toFixed(1)}h`);
+        saveState(); renderToday();
+      });
+
+      // Move controls (auto-ticks exercise habit at >= 30m)
+      document.getElementById('btn-move-15').addEventListener('click', () => {
+        const day = getDay();
+        day.moveHistory.push(day.moveMin);
+        day.moveMin = Math.min(240, day.moveMin + 15);
+        syncAutoHabits(day);
+        recalculateAdaptiveStanding(`Exercise logged: ${day.moveMin} min`);
+        saveState(); renderToday();
+      });
+      document.getElementById('btn-move-5').addEventListener('click', () => {
+        const day = getDay();
+        day.moveHistory.push(day.moveMin);
+        day.moveMin = Math.min(240, day.moveMin + 5);
+        syncAutoHabits(day);
+        recalculateAdaptiveStanding(`Exercise logged: ${day.moveMin} min`);
+        saveState(); renderToday();
+      });
+      document.getElementById('btn-move-undo').addEventListener('click', () => {
+        const day = getDay();
+        if (day.moveHistory.length) {
+          day.moveMin = day.moveHistory.pop();
+          syncAutoHabits(day);
+          recalculateAdaptiveStanding(`Exercise undone to ${day.moveMin} min`);
+          saveState(); renderToday();
+        }
+      });
+
+      // Water controls
+      document.getElementById('btn-water-plus').addEventListener('click', () => {
+        const day = getDay();
+        day.water = Math.min(12, day.water + 1);
+        recalculateAdaptiveStanding(`Water logged: ${day.water}/8 glasses`);
+        saveState(); renderToday();
+      });
+      document.getElementById('btn-water-minus').addEventListener('click', () => {
+        const day = getDay();
+        day.water = Math.max(0, day.water - 1);
+        recalculateAdaptiveStanding(`Water adjusted: ${day.water}/8 glasses`);
+        saveState(); renderToday();
+      });
+
+      // Reading controls (auto-ticks reading habit at >= 60m)
+      document.getElementById('btn-read-plus').addEventListener('click', () => {
+        const day = getDay();
+        day.readingMin = Math.min(180, day.readingMin + 15);
+        syncAutoHabits(day);
+        recalculateAdaptiveStanding(`Reading logged: ${day.readingMin}/60 min`);
+        saveState(); renderToday();
+      });
+      document.getElementById('btn-read-minus').addEventListener('click', () => {
+        const day = getDay();
+        day.readingMin = Math.max(0, day.readingMin - 10);
+        syncAutoHabits(day);
+        recalculateAdaptiveStanding(`Reading adjusted: ${day.readingMin}/60 min`);
+        saveState(); renderToday();
+      });
+      document.getElementById('reading-title-input').addEventListener('change', e => {
+        getDay().readingTitle = e.target.value;
+        saveState();
+      });
+
+      // Journal controls
+      document.getElementById('daily-journal-input').addEventListener('input', e => {
+        const day = getDay();
+        day.journal = e.target.value;
+        document.getElementById('journal-char-count').textContent = `${day.journal.length} chars`;
+        saveState();
+      });
+      document.getElementById('btn-save-journal').addEventListener('click', () => {
+        const day = getDay();
+        day.journal = document.getElementById('daily-journal-input').value;
+        day.journalSavedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const ja = analyzeJournalText(day.journal);
+        const tone = ja.score > 0.15 ? 'positive reflection' : ja.score < -0.15 ? 'fatigue/friction noted' : 'neutral reflection';
+        recalculateAdaptiveStanding(`Journal saved (${tone})`);
+        saveState();
+        renderToday();
+        showToast(`Journal analyzed (${tone}) — standing updated`);
+      });
+
+      // Delegated clicks inside document
+      document.body.addEventListener('click', e => {
+        // Delete captured note
+        const delCap = e.target.closest('[data-del-cap]');
+        if (delCap) {
+          const day = getDay();
+          day.captured = day.captured.filter(c => c.id !== delCap.dataset.delCap);
+          saveState(); renderToday(); return;
+        }
+        // BML toggle
+        const bmlTog = e.target.closest('[data-bml-toggle]');
+        if (bmlTog) {
+          const idx = Number(bmlTog.dataset.bmlToggle);
+          const day = getDay();
+          day.bml[idx].done = !day.bml[idx].done;
+          recalculateAdaptiveStanding(`${day.bml[idx].pillar} daily rule ${day.bml[idx].done ? 'completed' : 'unchecked'}`);
+          saveState(); renderToday(); return;
+        }
+        // Habit toggle
+        const hTog = e.target.closest('[data-habit-toggle]');
+        if (hTog) {
+          const id = hTog.dataset.habitToggle;
+          const day = getDay();
+          day.habitsDone[id] = !day.habitsDone[id];
+          const hTitle = state.habits.find(h => h.id === id)?.title || 'Habit';
+          recalculateAdaptiveStanding(`${day.habitsDone[id] ? 'Completed' : 'Unchecked'} habit: ${hTitle}`);
+          saveState(); renderToday(); return;
+        }
+        // Habit edit
+        const hEdit = e.target.closest('[data-habit-edit]');
+        if (hEdit) {
+          openHabitModal(hEdit.dataset.habitEdit); return;
+        }
+        // Goal edit
+        const gEdit = e.target.closest('[data-goal-edit]');
+        if (gEdit) {
+          openGoalModal(gEdit.dataset.goalEdit); return;
+        }
+        // Roadmap edit (stop status cycling)
+        const rEdit = e.target.closest('[data-roadmap-edit]');
+        if (rEdit) {
+          e.stopPropagation();
+          openRoadmapModal(Number(rEdit.dataset.roadmapEdit)); return;
+        }
+        // Review delete
+        const revDel = e.target.closest('[data-review-del]');
+        if (revDel) {
+          state.reviews = state.reviews.filter(r => r.id !== revDel.dataset.reviewDel);
+          recalculateAdaptiveStanding('Deleted saved review');
+          saveState(); renderCheckin(); showToast('Review deleted'); return;
+        }
+        // Promise edit
+        const pEdit = e.target.closest('[data-promise-edit]');
+        if (pEdit) {
+          openTextEditModal('promise', pEdit.dataset.promiseEdit, state.promises[Number(pEdit.dataset.promiseEdit)], 'Edit Promise'); return;
+        }
+        // Bucket edit
+        const bkEdit = e.target.closest('[data-bucket-edit]');
+        if (bkEdit) {
+          const item = state.bucket.find(x => x.id === bkEdit.dataset.bucketEdit);
+          if (item) openTextEditModal('bucket', item.id, item.text, 'Edit Bucket List Item');
+          return;
+        }
+        // Delete mission from manager
+        const mDel = e.target.closest('[data-mission-del]');
+        if (mDel) {
+          if (state.missions.length <= 1) { showToast('Keep at least 1 mission'); return; }
+          state.missions = state.missions.filter(m => m.id !== mDel.dataset.missionDel);
+          recalculateAdaptiveStanding('Removed mission from pool');
+          saveState(); renderMissionsManager(); renderToday(); return;
+        }
+        // Habit delete
+        const hDel = e.target.closest('[data-habit-del]');
+        if (hDel) {
+          const id = hDel.dataset.habitDel;
+          const hTitle = state.habits.find(h => h.id === id)?.title || 'Habit';
+          state.habits = state.habits.filter(h => h.id !== id);
+          recalculateAdaptiveStanding(`Removed habit: ${hTitle}`);
+          saveState(); renderToday(); showToast('Habit removed · AI recalibrated'); return;
+        }
+        // Meal toggle (auto-ticks nutrition habit when all 4 meals are checked)
+        const mTog = e.target.closest('[data-meal-toggle]');
+        if (mTog) {
+          const k = mTog.dataset.mealToggle;
+          const day = getDay();
+          day.nutrition[k] = !day.nutrition[k];
+          const doneMeals = Object.values(day.nutrition).filter(Boolean).length;
+          syncAutoHabits(day);
+          recalculateAdaptiveStanding(`Nutrition updated: ${doneMeals}/4 meals`);
+          saveState(); renderToday(); return;
+        }
+        // Mood & Energy
+        const moodBtn = e.target.closest('[data-mood-set]');
+        if (moodBtn) {
+          const lvl = Number(moodBtn.dataset.moodSet);
+          getDay().mood = lvl;
+          const lbl = MOODS.find(m => m.level === lvl)?.label || lvl;
+          recalculateAdaptiveStanding(`Mood check-in: ${lbl}`);
+          saveState(); renderToday(); return;
+        }
+        const enBtn = e.target.closest('[data-energy-set]');
+        if (enBtn) {
+          const lvl = Number(enBtn.dataset.energySet);
+          getDay().energy = lvl;
+          const lbl = ENERGIES.find(m => m.level === lvl)?.label || lvl;
+          recalculateAdaptiveStanding(`Energy check-in: ${lbl}`);
+          saveState(); renderToday(); return;
+        }
+        // Goals milestone
+        const gMs = e.target.closest('[data-goal-ms]');
+        if (gMs) {
+          const [gid, mi] = gMs.dataset.goalMs.split(':');
+          const g = state.goals.find(x => x.id === gid);
+          if (g && g.milestones[Number(mi)]) {
+            const ms = g.milestones[Number(mi)];
+            ms.d = !ms.d;
+            recalculateAdaptiveStanding(`Milestone ${ms.d ? 'done' : 'reopened'}: ${ms.t}`);
+            saveState(); renderGoals();
+          }
+          return;
+        }
+        // Roadmap cycle status
+        const rBtn = e.target.closest('[data-roadmap-idx]');
+        if (rBtn) {
+          const item = state.roadmap[Number(rBtn.dataset.roadmapIdx)];
+          const order = ['planned', 'in_progress', 'done'];
+          item.status = order[(order.indexOf(item.status) + 1) % order.length];
+          recalculateAdaptiveStanding(`Roadmap "${item.title}" → ${item.status.replace('_',' ')}`);
+          saveState(); renderGoals(); return;
+        }
+        // Bucket list toggle
+        const bkBtn = e.target.closest('[data-bucket-toggle]');
+        if (bkBtn) {
+          const b = state.bucket.find(x => x.id === bkBtn.dataset.bucketToggle);
+          if (b) {
+            b.done = !b.done;
+            recalculateAdaptiveStanding(`Bucket list "${b.text}" ${b.done ? 'completed' : 'unchecked'}`);
+            saveState(); renderVision();
+          }
+          return;
+        }
+        // Edit calendar block
+        const blkEl = e.target.closest('[data-edit-block]');
+        if (blkEl) {
+          e.stopPropagation();
+          openBlockModal(blkEl.dataset.editBlock);
+          return;
+        }
+        // Click empty calendar cell
+        const cell = e.target.closest('[data-cell-day]');
+        if (cell) {
+          openBlockModal(null, Number(cell.dataset.cellDay), Number(cell.dataset.cellHour));
+          return;
+        }
+      });
+
+      // BML inline text editing
+      document.body.addEventListener('change', e => {
+        if (e.target.matches('[data-bml-text]')) {
+          const idx = Number(e.target.dataset.bmlText);
+          getDay().bml[idx].text = e.target.value;
+          saveState();
+        }
+      });
+
+      // Audit scores are now AI-evaluated automatically from your actions.
+
+      // Calendar modal handlers
+      document.getElementById('btn-add-block').addEventListener('click', () => openBlockModal(null, 3, 16));
+      document.getElementById('btn-close-block-modal').addEventListener('click', closeBlockModal);
+      document.getElementById('btn-reset-week-template').addEventListener('click', () => {
+        state.blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
+        saveState(); renderWeek(); showToast('Weekly routine restored');
+      });
+      document.getElementById('block-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('block-edit-id').value;
+        const payload = {
+          title: document.getElementById('block-title-input').value.trim(),
+          day: Number(document.getElementById('block-day-input').value),
+          hour: Math.max(6, Math.min(22, Number(document.getElementById('block-hour-input').value))),
+          dur: Math.max(1, Math.min(5, Number(document.getElementById('block-dur-input').value))),
+          highlight: document.getElementById('block-highlight-input').checked
+        };
+        if (editId) {
+          const b = state.blocks.find(x => x.id === editId);
+          if (b) Object.assign(b, payload);
+        } else {
+          state.blocks.push({ id: 'b' + Date.now().toString(36), ...payload, done: false });
+        }
+        saveState(); closeBlockModal(); renderWeek(); showToast('Calendar updated');
+      });
+      document.getElementById('btn-delete-block').addEventListener('click', () => {
+        const editId = document.getElementById('block-edit-id').value;
+        state.blocks = state.blocks.filter(x => x.id !== editId);
+        recalculateAdaptiveStanding('Removed calendar block');
+        saveState(); closeBlockModal(); renderWeek(); showToast('Block removed · AI updated');
+      });
+      document.getElementById('btn-toggle-block-done').addEventListener('click', () => {
+        const editId = document.getElementById('block-edit-id').value;
+        const b = state.blocks.find(x => x.id === editId);
+        if (b) { b.done = !b.done; recalculateAdaptiveStanding(`Calendar "${b.title}" ${b.done ? 'completed' : 'reopened'}`); saveState(); closeBlockModal(); renderWeek(); }
+      });
+
+      // Add / Edit Habit modal
+      document.getElementById('btn-add-habit').addEventListener('click', () => openHabitModal(null));
+      document.getElementById('btn-close-habit-modal').addEventListener('click', () => closeModal('modal-habit'));
+      document.getElementById('btn-modal-delete-habit').addEventListener('click', () => {
+        const editId = document.getElementById('habit-edit-id').value;
+        const hTitle = state.habits.find(h => h.id === editId)?.title || 'Habit';
+        state.habits = state.habits.filter(h => h.id !== editId);
+        recalculateAdaptiveStanding(`Removed habit: ${hTitle}`);
+        saveState(); closeModal('modal-habit'); renderToday(); showToast('Habit deleted');
+      });
+      document.getElementById('habit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('habit-edit-id').value;
+        const title = document.getElementById('habit-title-input').value.trim();
+        const pillar = document.getElementById('habit-pillar-input').value;
+        const goal = document.getElementById('habit-goal-input').value;
+        if (!title) return;
+        if (editId) {
+          const h = state.habits.find(x => x.id === editId);
+          if (h) { h.title = title; h.pillar = pillar; h.goal = goal; }
+          recalculateAdaptiveStanding(`Edited habit "${title}" → ${goal}`);
+          showToast('Habit updated · AI recalibrated');
+        } else {
+          state.habits.push({ id: 'h' + Date.now().toString(36), title, pillar, goal });
+          recalculateAdaptiveStanding(`Added habit "${title}" → ${goal}`);
+          showToast('Habit added · AI synced to goal');
+        }
+        saveState(); closeModal('modal-habit'); renderToday();
+      });
+
+      // Goals Add / Edit modal
+      document.getElementById('btn-add-goal').addEventListener('click', () => openGoalModal(null));
+      document.getElementById('btn-close-goal-modal').addEventListener('click', () => closeModal('modal-goal'));
+      document.getElementById('btn-modal-delete-goal').addEventListener('click', () => {
+        const gid = document.getElementById('goal-edit-id').value;
+        const gName = state.goals.find(x => x.id === gid)?.area || 'Goal';
+        state.goals = state.goals.filter(x => x.id !== gid);
+        recalculateAdaptiveStanding(`Removed goal: ${gName}`);
+        saveState(); closeModal('modal-goal'); renderGoals(); showToast('Goal deleted');
+      });
+      document.getElementById('goal-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('goal-edit-id').value;
+        const area = document.getElementById('goal-area-input').value.trim();
+        const expected = Math.max(0, Math.min(100, Number(document.getElementById('goal-expected-input').value) || 50));
+        const desc = document.getElementById('goal-desc-input').value.trim();
+        const msLines = document.getElementById('goal-milestones-input').value.split('\n').map(s => s.trim()).filter(Boolean);
+        if (editId) {
+          const g = state.goals.find(x => x.id === editId);
+          if (g) {
+            const oldMap = {};
+            g.milestones.forEach(m => { oldMap[m.t] = m.d; });
+            g.area = area; g.expected = expected; g.goal = desc;
+            g.milestones = msLines.map(t => ({ t, d: !!oldMap[t] }));
+          }
+          recalculateAdaptiveStanding(`Edited goal "${area}"`);
+          showToast('Goal updated · AI recalibrated');
+        } else {
+          state.goals.push({
+            id: 'g' + Date.now().toString(36),
+            area, goal: desc, baseProgress: 20, progress: 20, expected, trend: 'holding',
+            milestones: msLines.map(t => ({ t, d: false }))
+          });
+          recalculateAdaptiveStanding(`Added new goal "${area}"`);
+          showToast('Goal added');
+        }
+        saveState(); closeModal('modal-goal'); renderGoals();
+      });
+
+      // Roadmap edit modal
+      document.getElementById('btn-close-roadmap-modal').addEventListener('click', () => closeModal('modal-roadmap'));
+      document.getElementById('roadmap-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('roadmap-edit-idx').value);
+        const r = state.roadmap[idx];
+        if (r) {
+          r.title = document.getElementById('roadmap-title-input').value.trim();
+          r.sub = document.getElementById('roadmap-sub-input').value.trim();
+          r.status = document.getElementById('roadmap-status-input').value;
+          recalculateAdaptiveStanding(`Edited roadmap step "${r.title}"`);
+          saveState(); closeModal('modal-roadmap'); renderGoals(); showToast('Roadmap updated');
+        }
+      });
+
+      // Missions manager modal
+      document.getElementById('btn-manage-missions').addEventListener('click', () => {
+        renderMissionsManager();
+        const m = document.getElementById('modal-missions');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('btn-close-missions-modal').addEventListener('click', () => closeModal('modal-missions'));
+      document.getElementById('mission-add-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('new-mission-title').value.trim();
+        const area = document.getElementById('new-mission-area').value.trim() || 'Personal Growth';
+        const why = document.getElementById('new-mission-why').value.trim() || 'Small step toward your 2027 vision.';
+        if (!title) return;
+        state.missions.push({ id: 'm' + Date.now().toString(36), area, title, why });
+        document.getElementById('mission-add-form').reset();
+        recalculateAdaptiveStanding(`Added mission "${title}"`);
+        saveState(); renderMissionsManager(); renderToday(); showToast('Mission added to pool');
+      });
+
+      // Promises add & generic text edit modal (Promises / Bucket List)
+      document.getElementById('btn-add-promise').addEventListener('click', () => openTextEditModal('promise_new', '', '', 'Add New Promise'));
+      document.getElementById('btn-close-text-modal').addEventListener('click', () => closeModal('modal-text-edit'));
+      document.getElementById('btn-text-edit-delete').addEventListener('click', () => {
+        const kind = document.getElementById('text-edit-kind').value;
+        const ref = document.getElementById('text-edit-ref').value;
+        if (kind === 'promise') {
+          state.promises.splice(Number(ref), 1);
+          recalculateAdaptiveStanding('Removed a 2027 promise');
+        } else if (kind === 'bucket') {
+          state.bucket = state.bucket.filter(x => x.id !== ref);
+          recalculateAdaptiveStanding('Removed bucket list item');
+        }
+        saveState(); closeModal('modal-text-edit'); renderVision(); showToast('Item deleted');
+      });
+      document.getElementById('text-edit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const kind = document.getElementById('text-edit-kind').value;
+        const ref = document.getElementById('text-edit-ref').value;
+        const txt = document.getElementById('text-edit-input').value.trim();
+        if (!txt) return;
+        if (kind === 'promise') {
+          state.promises[Number(ref)] = txt;
+          recalculateAdaptiveStanding('Edited 2027 promise');
+        } else if (kind === 'promise_new') {
+          state.promises.push(txt);
+          recalculateAdaptiveStanding('Added new 2027 promise');
+        } else if (kind === 'bucket') {
+          const b = state.bucket.find(x => x.id === ref);
+          if (b) b.text = txt;
+          recalculateAdaptiveStanding('Edited bucket list item');
+        }
+        saveState(); closeModal('modal-text-edit'); renderVision(); showToast('Saved');
+      });
+
+      // Review cadence tabs & form
+      document.querySelectorAll('.rev-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeReviewCadence = btn.dataset.rev;
+          document.querySelectorAll('.rev-tab-btn').forEach(b => {
+            b.className = b === btn
+              ? 'rev-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/25 text-orange-300'
+              : 'rev-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-400';
+          });
+          renderCheckin();
+        });
+      });
+      document.getElementById('rev-score').addEventListener('input', e => {
+        document.getElementById('rev-score-val').textContent = e.target.value;
+      });
+      document.getElementById('review-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const entry = {
+          id: Date.now().toString(36),
+          cadence: activeReviewCadence,
+          date: state.activeDate,
+          q1: document.getElementById('rev-q1').value.trim(),
+          q2: document.getElementById('rev-q2').value.trim(),
+          score: Number(document.getElementById('rev-score').value),
+          health: document.getElementById('rev-health').value.trim(),
+          q3: document.getElementById('rev-q3').value.trim()
+        };
+        if (!entry.q1 && !entry.q2 && !entry.q3 && !entry.health) {
+          showToast('Write at least one note first'); return;
+        }
+        state.reviews.push(entry);
+        document.getElementById('review-form').reset();
+        document.getElementById('rev-score-val').textContent = '7';
+        recalculateAdaptiveStanding(`Saved ${activeReviewCadence} check-in (${entry.score}/10)`);
+        saveState();
+        renderCheckin();
+        showToast(`${activeReviewCadence} check-in saved · AI updated standing`);
+      });
+
+      // Bucket list add
+      document.getElementById('btn-bucket-add').addEventListener('click', () => {
+        const inp = document.getElementById('bucket-add-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        state.bucket.push({ id: 'bk' + Date.now().toString(36), text: txt, done: false });
+        inp.value = '';
+        saveState(); renderVision(); showToast('Added to bucket list');
+      });
+
+      // Export JSON backup
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `ravi-2027-life-os-${state.activeDate}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup downloaded');
+      });
+
+      // Settings modal
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        document.getElementById('settings-date-input').value = state.activeDate;
+        const m = document.getElementById('modal-settings');
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        const m = document.getElementById('modal-settings');
+        m.classList.add('hidden'); m.classList.remove('flex');
+      });
+      document.getElementById('settings-date-input').addEventListener('change', e => {
+        if (!e.target.value) return;
+        state.activeDate = e.target.value;
+        saveState();
+        renderToday(); renderCheckin();
+        showToast(`Switched to ${formatDisplayDate(state.activeDate)}`);
+      });
+      document.getElementById('btn-reset-today').addEventListener('click', () => {
+        state.days[state.activeDate] = defaultDayData(state.activeDate);
+        saveState();
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('flex');
+        renderToday();
+        showToast('Today logs cleared');
+      });
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        state = createInitialState();
+        saveState();
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-settings').classList.remove('flex');
+        switchTab('today');
+        showToast('Dashboard reset to baseline');
+      });
+
+      // Initial AI sync & render
+      ensureStateCompatibility();
+      syncAutoHabits(getDay(), true);
+      recalculateAdaptiveStanding('', true);
+      renderToday();
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+
+    function openBlockModal(editId, day = 3, hour = 16) {
+      const m = document.getElementById('modal-block');
+      const delBtn = document.getElementById('btn-delete-block');
+      const doneBtn = document.getElementById('btn-toggle-block-done');
+      if (editId) {
+        const b = state.blocks.find(x => x.id === editId);
+        if (!b) return;
+        document.getElementById('modal-block-title').textContent = 'Edit Calendar Block';
+        document.getElementById('block-edit-id').value = b.id;
+        document.getElementById('block-title-input').value = b.title;
+        document.getElementById('block-day-input').value = b.day;
+        document.getElementById('block-hour-input').value = b.hour;
+        document.getElementById('block-dur-input').value = b.dur;
+        document.getElementById('block-highlight-input').checked = !!b.highlight;
+        delBtn.classList.remove('hidden');
+        doneBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-block-title').textContent = 'Add Calendar Block';
+        document.getElementById('block-edit-id').value = '';
+        document.getElementById('block-title-input').value = '';
+        document.getElementById('block-day-input').value = day;
+        document.getElementById('block-hour-input').value = hour;
+        document.getElementById('block-dur-input').value = 1;
+        document.getElementById('block-highlight-input').checked = false;
+        delBtn.classList.add('hidden');
+        doneBtn.classList.add('hidden');
+      }
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeBlockModal() {
+      closeModal('modal-block');
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function openHabitModal(editId) {
+      const delBtn = document.getElementById('btn-modal-delete-habit');
+      if (editId) {
+        const h = state.habits.find(x => x.id === editId);
+        if (!h) return;
+        document.getElementById('modal-habit-title').textContent = 'Edit Habit';
+        document.getElementById('habit-edit-id').value = h.id;
+        document.getElementById('habit-title-input').value = h.title;
+        document.getElementById('habit-pillar-input').value = h.pillar;
+        document.getElementById('habit-goal-input').value = h.goal;
+        document.getElementById('btn-modal-save-habit').textContent = 'Update Habit';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-habit-title').textContent = 'Add Custom Habit';
+        document.getElementById('habit-edit-id').value = '';
+        document.getElementById('habit-title-input').value = '';
+        document.getElementById('habit-pillar-input').value = 'BUILD';
+        document.getElementById('habit-goal-input').value = 'Career';
+        document.getElementById('btn-modal-save-habit').textContent = 'Add Habit';
+        delBtn.classList.add('hidden');
+      }
+      const m = document.getElementById('modal-habit');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function openGoalModal(editId) {
+      const delBtn = document.getElementById('btn-modal-delete-goal');
+      if (editId) {
+        const g = state.goals.find(x => x.id === editId);
+        if (!g) return;
+        document.getElementById('modal-goal-title').textContent = 'Edit Goal & Milestones';
+        document.getElementById('goal-edit-id').value = g.id;
+        document.getElementById('goal-area-input').value = g.area;
+        document.getElementById('goal-expected-input').value = g.expected;
+        document.getElementById('goal-desc-input').value = g.goal;
+        document.getElementById('goal-milestones-input').value = g.milestones.map(m => m.t).join('\n');
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-goal-title').textContent = 'Add New Goal';
+        document.getElementById('goal-edit-id').value = '';
+        document.getElementById('goal-area-input').value = '';
+        document.getElementById('goal-expected-input').value = 50;
+        document.getElementById('goal-desc-input').value = '';
+        document.getElementById('goal-milestones-input').value = '';
+        delBtn.classList.add('hidden');
+      }
+      const m = document.getElementById('modal-goal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function openRoadmapModal(idx) {
+      const r = state.roadmap[idx];
+      if (!r) return;
+      document.getElementById('roadmap-edit-idx').value = idx;
+      document.getElementById('roadmap-title-input').value = r.title;
+      document.getElementById('roadmap-sub-input').value = r.sub;
+      document.getElementById('roadmap-status-input').value = r.status;
+      const m = document.getElementById('modal-roadmap');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function renderMissionsManager() {
+      const list = document.getElementById('missions-manager-list');
+      list.innerHTML = state.missions.map(m => `
+        <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-[9px] font-bold uppercase tracking-wider text-orange-400">${escapeHtml(m.area)}</span>
+            <div class="text-xs font-medium text-white">${escapeHtml(m.title)}</div>
+          </div>
+          <button data-mission-del="${m.id}" class="text-zinc-500 hover:text-rose-400 text-xs px-1 shrink-0" title="Remove mission">&times;</button>
+        </div>
+      `).join('');
+    }
+    function openTextEditModal(kind, ref, currentText, title) {
+      document.getElementById('modal-text-title').textContent = title;
+      document.getElementById('text-edit-kind').value = kind;
+      document.getElementById('text-edit-ref').value = ref;
+      document.getElementById('text-edit-input').value = currentText || '';
+      const delBtn = document.getElementById('btn-text-edit-delete');
+      if (kind === 'promise_new') delBtn.classList.add('hidden');
+      else delBtn.classList.remove('hidden');
+      const m = document.getElementById('modal-text-edit');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
