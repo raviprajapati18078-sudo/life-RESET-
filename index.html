@@ -352,6 +352,9 @@
         <button data-tab="goals" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
           <i data-lucide="target" class="w-3.5 h-3.5"></i><span>Goals</span>
         </button>
+        <button data-tab="stats" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i><span>Stats</span>
+        </button>
         <button data-tab="checkin" class="nav-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5">
           <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i><span>Check-in</span>
         </button>
@@ -807,6 +810,94 @@
           <span class="text-xs text-zinc-400 hidden sm:inline">Click any step to update status</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3" id="roadmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3B: STATS & CONSISTENCY ===================== -->
+    <section id="tab-stats" class="tab-view hidden space-y-4">
+      <div class="bento-card bento-card-glow p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="micro-label text-orange-300">Data & Consistency</span>
+          <h2 class="text-lg font-bold text-white">Your Consistency Charts</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Built live from the habits, trackers, and check-ins you enter — no simulated history.</p>
+        </div>
+        <div class="flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-white/[0.08]">
+          <button data-stats-range="7" class="stats-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-500/25 text-orange-300 border border-orange-500/40">7 Days</button>
+          <button data-stats-range="30" class="stats-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400">30 Days</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="stats-kpi-grid"></div>
+
+      <!-- Charts Row 1 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bento-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="micro-label text-orange-300">Daily Execution</span>
+              <h3 class="text-sm font-bold text-white">Habit Consistency (%)</h3>
+            </div>
+            <span class="text-[11px] text-zinc-500 font-mono-num" id="stats-habit-avg-tag">—</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="statsHabitChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bento-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="micro-label text-zinc-300">Recovery</span>
+              <h3 class="text-sm font-bold text-white">Sleep (hrs) vs 8h Target</h3>
+            </div>
+            <span class="text-[11px] text-zinc-500 font-mono-num">Target: 8.0h</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="statsSleepChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bento-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="micro-label text-zinc-300">Activity & Focus</span>
+              <h3 class="text-sm font-bold text-white">Exercise & Reading (minutes)</h3>
+            </div>
+            <span class="text-[11px] text-zinc-500">Move vs Reading</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="statsActivityChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bento-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <span class="micro-label text-zinc-300">Wellbeing</span>
+              <h3 class="text-sm font-bold text-white">Mood & Energy Trend (1–5)</h3>
+            </div>
+            <span class="text-[11px] text-zinc-500">Daily check-in</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="statsMoodChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-Habit Breakdown -->
+      <div class="bento-card p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <span class="micro-label text-orange-300">Habit Breakdown</span>
+            <h3 class="text-base font-bold text-white">Consistency by Habit</h3>
+          </div>
+          <span class="text-[11px] text-zinc-500 font-mono-num" id="stats-range-label">Last 7 days</span>
+        </div>
+        <div class="space-y-3" id="stats-habit-breakdown"></div>
       </div>
     </section>
 
@@ -1361,6 +1452,8 @@
 
     let state = loadState();
     let radarChart = null;
+    let statsRangeDays = 7;
+    let statsCharts = {};
     let activeReviewCadence = 'weekly';
 
     function loadState() {
@@ -2225,6 +2318,225 @@
       `).join('');
     }
 
+    /* ================= RENDER: STATS & CONSISTENCY ================= */
+    function hasAnyLog(d) {
+      if (!d) return false;
+      const anyHabit = d.habitsDone && Object.values(d.habitsDone).some(Boolean);
+      const anyMeal = d.nutrition && Object.values(d.nutrition).some(Boolean);
+      const anyBml = d.bml && d.bml.some(b => b.done);
+      return anyHabit || anyMeal || anyBml || d.missionDone || (d.sleep || 0) > 0 || (d.moveMin || 0) > 0 || (d.water || 0) > 0 || (d.readingMin || 0) > 0 || (d.mood || 0) > 0 || (d.energy || 0) > 0 || !!(d.journal && d.journal.trim());
+    }
+
+    function shortDateLabel(dateStr) {
+      const parts = dateStr.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function destroyStatsChart(key) {
+      if (statsCharts[key]) { statsCharts[key].destroy(); delete statsCharts[key]; }
+    }
+
+    function renderStats() {
+      const days = [];
+      for (let i = statsRangeDays - 1; i >= 0; i--) {
+        const ds = shiftDate(state.activeDate, -i);
+        days.push({ ds, label: shortDateLabel(ds), data: state.days[ds] || null });
+      }
+
+      document.getElementById('stats-range-label').textContent = `Last ${statsRangeDays} days`;
+
+      const habitTotal = state.habits.length || 1;
+      const labels = days.map(x => x.label);
+      const habitPctSeries = days.map(x => {
+        if (!x.data) return 0;
+        const done = state.habits.filter(h => x.data.habitsDone && x.data.habitsDone[h.id]).length;
+        return Math.round((done / habitTotal) * 100);
+      });
+      const sleepSeries = days.map(x => x.data ? (x.data.sleep || 0) : 0);
+      const moveSeries = days.map(x => x.data ? (x.data.moveMin || 0) : 0);
+      const readSeries = days.map(x => x.data ? (x.data.readingMin || 0) : 0);
+      const moodSeries = days.map(x => x.data && x.data.mood > 0 ? x.data.mood : null);
+      const energySeries = days.map(x => x.data && x.data.energy > 0 ? x.data.energy : null);
+
+      const loggedDays = days.filter(x => hasAnyLog(x.data));
+      const daysLoggedCount = loggedDays.length;
+      const avgHabitPct = daysLoggedCount
+        ? Math.round(loggedDays.reduce((acc, x) => {
+            const done = state.habits.filter(h => x.data.habitsDone && x.data.habitsDone[h.id]).length;
+            return acc + (done / habitTotal) * 100;
+          }, 0) / daysLoggedCount)
+        : 0;
+      const sleepLogged = days.filter(x => x.data && x.data.sleep > 0);
+      const avgSleep = sleepLogged.length
+        ? (sleepLogged.reduce((a, x) => a + x.data.sleep, 0) / sleepLogged.length).toFixed(1)
+        : '0.0';
+      const totalMove = moveSeries.reduce((a, b) => a + b, 0);
+      const totalWater = days.reduce((a, x) => a + (x.data ? (x.data.water || 0) : 0), 0);
+
+      document.getElementById('stats-habit-avg-tag').textContent = `Avg: ${avgHabitPct}%`;
+      document.getElementById('stats-kpi-grid').innerHTML = [
+        { k: 'Habit Consistency', v: `${avgHabitPct}%`, sub: `Across ${daysLoggedCount} logged day${daysLoggedCount === 1 ? '' : 's'}` },
+        { k: 'Avg Sleep', v: `${avgSleep}h`, sub: 'Target: 8.0h minimum' },
+        { k: 'Total Exercise', v: `${totalMove}m`, sub: `Avg ${daysLoggedCount ? Math.round(totalMove / daysLoggedCount) : 0}m / logged day` },
+        { k: 'Total Water', v: `${totalWater}`, sub: `Glasses (${(totalWater * 0.25).toFixed(1)}L)` }
+      ].map(item => `
+        <div class="bento-card p-4">
+          <div class="micro-label text-zinc-400 mb-1">${item.k}</div>
+          <div class="font-mono-num text-2xl sm:text-3xl font-bold text-white">${item.v}</div>
+          <div class="text-[11px] text-zinc-500 mt-0.5">${item.sub}</div>
+        </div>
+      `).join('');
+
+      // Per-habit breakdown bars
+      const denom = Math.max(1, daysLoggedCount);
+      document.getElementById('stats-habit-breakdown').innerHTML = state.habits.map(h => {
+        const count = days.reduce((acc, x) => acc + (x.data && x.data.habitsDone && x.data.habitsDone[h.id] ? 1 : 0), 0);
+        const pct = daysLoggedCount ? Math.round((count / denom) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1 gap-2">
+              <span class="font-medium text-zinc-200 truncate">${escapeHtml(h.title)}</span>
+              <span class="font-mono-num text-[11px] shrink-0 ${pct >= 70 ? 'text-emerald-300' : pct >= 40 ? 'text-orange-300' : 'text-zinc-400'}">${count}/${daysLoggedCount || 0} logged days · ${pct}%</span>
+            </div>
+            <div class="h-2 rounded-full bg-white/[0.08] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background: linear-gradient(90deg, #ff6b1a, #ffbe6b);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (typeof Chart === 'undefined') return;
+      const baseOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#b4b4c0', font: { size: 11 } } } },
+        scales: {
+          x: { ticks: { color: '#7a7a88', font: { size: 10 }, maxRotation: 0, autoSkip: true }, grid: { color: 'rgba(255,255,255,0.04)' } },
+          y: { ticks: { color: '#7a7a88', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+        }
+      };
+
+      // 1. Habit Consistency % Line/Area
+      destroyStatsChart('habit');
+      statsCharts.habit = new Chart(document.getElementById('statsHabitChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Habits Done (%)',
+            data: habitPctSeries,
+            borderColor: '#ff7a22',
+            backgroundColor: 'rgba(255, 107, 26, 0.18)',
+            fill: true,
+            tension: 0.35,
+            borderWidth: 2.5,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#ffbe6b'
+          }]
+        },
+        options: {
+          ...baseOptions,
+          scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, min: 0, max: 100 } }
+        }
+      });
+
+      // 2. Sleep Bar Chart + 8h target line
+      destroyStatsChart('sleep');
+      statsCharts.sleep = new Chart(document.getElementById('statsSleepChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Sleep (hrs)',
+              data: sleepSeries,
+              backgroundColor: sleepSeries.map(v => v >= 8 ? 'rgba(52, 211, 153, 0.78)' : 'rgba(255, 107, 26, 0.78)'),
+              borderRadius: 6,
+              maxBarThickness: 28
+            },
+            {
+              type: 'line',
+              label: '8h Target',
+              data: labels.map(() => 8),
+              borderColor: 'rgba(255,255,255,0.55)',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          ...baseOptions,
+          scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, min: 0, max: 11 } }
+        }
+      });
+
+      // 3. Exercise & Reading Bar Chart
+      destroyStatsChart('activity');
+      statsCharts.activity = new Chart(document.getElementById('statsActivityChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Exercise (min)',
+              data: moveSeries,
+              backgroundColor: 'rgba(255, 107, 26, 0.85)',
+              borderRadius: 5,
+              maxBarThickness: 20
+            },
+            {
+              label: 'Reading (min)',
+              data: readSeries,
+              backgroundColor: 'rgba(255, 190, 107, 0.65)',
+              borderRadius: 5,
+              maxBarThickness: 20
+            }
+          ]
+        },
+        options: {
+          ...baseOptions,
+          scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, beginAtZero: true } }
+        }
+      });
+
+      // 4. Mood & Energy Trend
+      destroyStatsChart('mood');
+      statsCharts.mood = new Chart(document.getElementById('statsMoodChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Mood',
+              data: moodSeries,
+              borderColor: '#ff5d78',
+              backgroundColor: 'rgba(255, 93, 120, 0.15)',
+              spanGaps: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 4
+            },
+            {
+              label: 'Energy',
+              data: energySeries,
+              borderColor: '#ffbe6b',
+              backgroundColor: 'rgba(255, 190, 107, 0.15)',
+              spanGaps: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 4
+            }
+          ]
+        },
+        options: {
+          ...baseOptions,
+          scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, min: 0, max: 5, ticks: { stepSize: 1, color: '#7a7a88', font: { size: 10 } } } }
+        }
+      });
+    }
+
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
     }
@@ -2236,6 +2548,7 @@
       if (tabName === 'today') renderToday();
       if (tabName === 'week') renderWeek();
       if (tabName === 'goals') renderGoals();
+      if (tabName === 'stats') renderStats();
       if (tabName === 'checkin') renderCheckin();
       if (tabName === 'vision') renderVision();
       if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -2243,6 +2556,19 @@
 
     /* ================= EVENT BINDINGS ================= */
     document.addEventListener('DOMContentLoaded', () => {
+      // Stats range buttons
+      document.querySelectorAll('.stats-range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          statsRangeDays = Number(btn.dataset.statsRange);
+          document.querySelectorAll('.stats-range-btn').forEach(b => {
+            b.className = b === btn
+              ? 'stats-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-500/25 text-orange-300 border border-orange-500/40'
+              : 'stats-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400';
+          });
+          renderStats();
+        });
+      });
+
       // Tab navigation
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
